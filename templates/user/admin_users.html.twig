@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Gestion des utilisateurs - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/admin-users.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="account-page">
+    <div class="account-container admin-users-container">
+
+        <a href="{{ path('app_home') }}" class="auth-back-home">
+            <i class="fa fa-arrow-left"></i> Retour à l'accueil
+        </a>
+
+        <div class="admin-users-header">
+            <h1><i class="fa fa-users"></i> Gestion des utilisateurs</h1>
+            <p>{{ users|length }} compte{{ users|length > 1 ? 's' : '' }} enregistré{{ users|length > 1 ? 's' : '' }}</p>
+        </div>
+
+        {% for flash_success in app.flashes('admin_success') %}
+            <div class="auth-alert">
+                <i class="fa fa-check-circle"></i> {{ flash_success }}
+            </div>
+        {% endfor %}
+
+        {% for flash_error in app.flashes('admin_error') %}
+            <div class="auth-alert auth-alert-error">
+                <i class="fa fa-exclamation-circle"></i> {{ flash_error }}
+            </div>
+        {% endfor %}
+
+        <div class="account-card admin-users-card">
+            <table class="admin-users-table">
+                <thead>
+                    <tr>
+                        <th>Utilisateur</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Rôle</th>
+                        <th>Inscrit le</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td>
+                                <div class="admin-user-cell">
+                                    <div class="admin-user-avatar">
+                                        {% if u.photo %}
+                                            <img src="{{ asset('uploads/photos/' ~ u.photo) }}" alt="{{ u.nomComplet }}">
+                                        {% else %}
+                                            <i class="fa fa-user"></i>
+                                        {% endif %}
+                                    </div>
+                                    <span>{{ u.nomComplet }}{% if u === app.user %} <em>(vous)</em>{% endif %}</span>
+                                </div>
+                            </td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ u.telephone|default('—') }}</td>
+                            <td>
+                                {% if 'ROLE_ADMIN' in u.roles %}
+                                    <span class="admin-role-badge admin-role-admin"><i class="fa fa-shield"></i> Administrateur</span>
+                                {% elseif 'ROLE_SUPERIEUR' in u.roles %}
+                                    <span class="admin-role-badge admin-role-superieur"><i class="fa fa-star"></i> Supérieur</span>
+                                {% else %}
+                                    <span class="admin-role-badge admin-role-user"><i class="fa fa-user"></i> User</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ u.dateCreation|date('d/m/Y') }}</td>
+                            <td>
+                                {% if u !== app.user and 'ROLE_ADMIN' not in u.roles %}
+                                    <div class="admin-actions">
+                                        <form method="post" action="{{ path('app_admin_users_role', {id: u.id}) }}" class="admin-role-form">
+                                            <select name="role" onchange="this.form.submit()">
+                                                <option value="ROLE_USER" {{ 'ROLE_SUPERIEUR' not in u.roles ? 'selected' : '' }}>User</option>
+                                                <option value="ROLE_SUPERIEUR" {{ 'ROLE_SUPERIEUR' in u.roles ? 'selected' : '' }}>Supérieur</option>
+                                            </select>
+                                        </form>
+                                        <form method="post" action="{{ path('app_admin_users_delete', {id: u.id}) }}" onsubmit="return confirm('Supprimer définitivement ce compte ?');">
+                                            <button type="submit" class="admin-delete-btn" title="Supprimer">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% else %}
+                                    <span class="admin-actions-disabled">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align:center; padding: 40px; color: var(--ve-text);">
+                                Aucun utilisateur enregistré pour le moment.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Vérifiez vos emails - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="auth-page">
+    <div class="auth-left">
+        <div class="auth-left-inner">
+            <div class="auth-logo">
+                <a href="{{ path('app_home') }}">
+                    <img src="{{ asset('assets/vaultedge/img/core-img/logo-sotetel.png') }}" alt="Sotetel Tunisie">
+                </a>
+            </div>
+            <div class="auth-left-content">
+                <h1>Vérifiez Votre <span>Boîte Mail</span></h1>
+                <p>Si un compte existe avec cette adresse, un lien de réinitialisation vient de t'être envoyé.</p>
+            </div>
+            <div class="auth-quote">
+                <p>"Une plateforme unique pour piloter l'ensemble du cycle achats-budget-ventes de nos équipements réseau."</p>
+                <span>— Sotetel Tunisie</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card" style="text-align: center;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(212,160,23,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 26px;">
+                <i class="fa fa-envelope-o" style="font-size: 34px; color: var(--ve-gold);"></i>
+            </div>
+
+            <h2 class="auth-title">Email envoyé !</h2>
+            <p class="auth-subtitle" style="max-width: 360px; margin-left: auto; margin-right: auto;">
+                Si un compte correspond à cette adresse, un email contenant un lien de réinitialisation vient de vous être envoyé.
+                Ce lien expirera dans <strong>1 heure</strong>.
+            </p>
+
+            <div class="auth-alert" style="text-align: left; margin-top: 24px;">
+                <i class="fa fa-info-circle"></i>
+                Vous ne voyez rien ? Vérifiez votre dossier <strong>Spam / Courrier indésirable</strong>.
+            </div>
+
+            <a href="{{ path('app_forgot_password_request') }}" class="auth-submit" style="text-decoration:none; display:flex; margin-top: 24px;">
+                Renvoyer le lien
+            </a>
+
+            <p class="auth-switch-text">
+                <a href="{{ path('app_login') }}"><i class="fa fa-arrow-left"></i> Retour à la connexion</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

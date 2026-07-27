@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Sotetel Tunisie - Système intelligent de gestion des achats, du budget et des ventes d'équipements réseau">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <title>{% block title %}Sotetel - Gestion des Achats & Budget{% endblock %}</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader d-flex align-items-center justify-content-center">
+        <div class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>
+    </div>
+
+    <!-- ===== NAVBAR ===== -->
+    <header class="ve-header" id="ve-sticky">
+        <div class="container-fluid ve-nav-wrap">
+            <!-- Logo -->
+            <div class="ve-logo">
+                <a href="{{ path('app_home') }}">
+                    <img src="{{ asset('assets/vaultedge/img/core-img/logo-sotetel.png') }}" alt="Sotetel Tunisie" class="ve-logo-img">
+                </a>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="ve-nav">
+                <ul>
+                    <li><a href="{{ path('app_home') }}" class="active">Accueil</a></li>
+                    <li class="has-drop">
+                        <a href="#">Modules <i class="fa fa-angle-down"></i></a>
+                        <ul class="ve-dropdown">
+                            <li><a href="#">Fournisseurs</a></li>
+                            <li><a href="#">Commandes d'achat</a></li>
+                            <li><a href="#">Budget par projet</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#">Services</a></li>
+                    <li class="has-drop">
+                        <a href="#">Analyses <i class="fa fa-angle-down"></i></a>
+                        <ul class="ve-dropdown">
+                            <li><a href="#">Analyse financière</a></li>
+                            <li><a href="#">Prévisions</a></li>
+                            <li><a href="#">Tableau de bord</a></li>
+                            <li><a href="#">Ventes</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#">Insights</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+
+            <!-- CTA (dynamique selon connexion) -->
+            <div class="ve-nav-cta">
+                {% if app.user %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_admin_users') }}" class="ve-btn-ghost" style="padding:8px 18px; font-size:13px;">
+                            <i class="fa fa-users"></i> Utilisateurs
+                        </a>
+                    {% endif %}
+                    <a href="{{ path('app_account') }}" class="ve-btn-ghost" style="padding:8px 18px; font-size:13px; margin-left:10px;">
+                        <i class="fa fa-user"></i> {{ app.user.prenom }}
+                    </a>
+                    <a href="{{ path('app_logout') }}" class="ve-cta-btn" style="padding:8px 18px; font-size:13px; margin-left:10px;">
+                        Déconnexion <i class="fa fa-sign-out"></i>
+                    </a>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="ve-cta-btn">Connexion <i class="fa fa-arrow-right"></i></a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Toggle -->
+            <button class="ve-toggler" id="ve-toggle">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="ve-mobile-menu" id="ve-mobile-menu">
+            <ul>
+                <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                <li><a href="#">Modules</a></li>
+                <li><a href="#">Services</a></li>
+                <li><a href="#">Analyses</a></li>
+                <li><a href="#">Insights</a></li>
+                {% if app.user %}
+                    <li><a href="{{ path('app_account') }}">{{ app.user.prenom }}</a></li>
+                    <li><a href="{{ path('app_logout') }}">Déconnexion</a></li>
+                {% else %}
+                    <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </header>
+
+    <!-- ===== HERO ===== -->
+    <section class="ve-hero">
+        <!-- Left Panel -->
+        <div class="ve-hero-left">
+            <span class="ve-hero-badge">Sotetel Tunisie &nbsp;·&nbsp; Fibre Optique &amp; Réseaux</span>
+            <h1>Gérez Vos <span class="ve-highlight">Achats</span><br>En Toute Confiance</h1>
+            <p>Une plateforme intelligente pour piloter vos achats, votre budget et vos ventes d'équipements réseau — switchs, routeurs, firewalls, points d'accès et serveurs.</p>
+            <div class="ve-hero-btns">
+                <a href="{{ path('app_login') }}" class="ve-btn-primary">Accéder à la plateforme</a>
+                <a href="#" class="ve-btn-ghost">En savoir plus</a>
+            </div>
+            <!-- Quick Stats Row -->
+            <div class="ve-hero-stats">
+                <div class="ve-stat">
+                    <strong>100%</strong>
+                    <span>Traçabilité des achats</span>
+                </div>
+                <div class="ve-stat-divider"></div>
+                <div class="ve-stat">
+                    <strong>5</strong>
+                    <span>Catégories d'équipements</span>
+                </div>
+                <div class="ve-stat-divider"></div>
+                <div class="ve-stat">
+                    <strong>3</strong>
+                    <span>Niveaux de rôles</span>
+                </div>
+            </div>
+        </div>
+        <!-- Right Panel -->
+        <div class="ve-hero-right">
+            <div class="ve-hero-img-main bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/1.jpg') }});"></div>
+            <div class="ve-hero-img-accent bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/3.jpg') }});"></div>
+            <!-- Floating card -->
+            <div class="ve-float-card">
+                <i class="fa fa-line-chart"></i>
+                <div>
+                    <strong>Budget</strong>
+                    <span>Suivi en temps réel</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== MARQUEE TRUST BAR ===== -->
+    <div class="ve-trust-bar">
+        <div class="ve-trust-inner">
+            <span><i class="fa fa-shield"></i> Gestion sécurisée par rôles</span>
+            <span><i class="fa fa-check-circle"></i> Suivi budgétaire par projet</span>
+            <span><i class="fa fa-users"></i> Multi-utilisateurs</span>
+            <span><i class="fa fa-lock"></i> Accès contrôlé (RBAC)</span>
+            <span><i class="fa fa-trophy"></i> Analyse financière avancée</span>
+            <span><i class="fa fa-globe"></i> Sotetel Tunisie</span>
+            <span><i class="fa fa-shield"></i> Gestion sécurisée par rôles</span>
+            <span><i class="fa fa-check-circle"></i> Suivi budgétaire par projet</span>
+            <span><i class="fa fa-users"></i> Multi-utilisateurs</span>
+            <span><i class="fa fa-lock"></i> Accès contrôlé (RBAC)</span>
+        </div>
+    </div>
+
+    <!-- ===== SERVICES / MODULES GRID ===== -->
+    <section class="ve-section ve-services-section">
+        <div class="container">
+            <div class="ve-section-header text-center">
+                <span class="ve-section-tag">Nos Modules</span>
+                <h2>Une Gestion Complète <span>Du Cycle Achat</span></h2>
+                <p>De la commande fournisseur jusqu'à la vente — chaque étape de votre chaîne d'approvisionnement réseau, centralisée.</p>
+            </div>
+            <div class="ve-services-grid">
+                <div class="ve-service-card wow fadeInUp" data-wow-delay="100ms">
+                    <div class="ve-service-icon"><i class="icon-profits"></i></div>
+                    <h4>Gestion des fournisseurs</h4>
+                    <p>Centralisez les coordonnées, évaluations et historiques de commandes de vos fournisseurs.</p>
+                    <a href="#" class="ve-card-link">En savoir plus <i class="fa fa-long-arrow-right"></i></a>
+                </div>
+                <div class="ve-service-card wow fadeInUp" data-wow-delay="200ms">
+                    <div class="ve-service-icon"><i class="icon-money-1"></i></div>
+                    <h4>Commandes d'achat</h4>
+                    <p>Un workflow complet de validation, du brouillon jusqu'à la réception en stock.</p>
+                    <a href="#" class="ve-card-link">En savoir plus <i class="fa fa-long-arrow-right"></i></a>
+                </div>
+                <div class="ve-service-card wow fadeInUp" data-wow-delay="300ms">
+                    <div class="ve-service-icon"><i class="icon-coin"></i></div>
+                    <h4>Budget par projet</h4>
+                    <p>Suivez en temps réel le montant alloué, prévu, consommé et restant par projet.</p>
+                    <a href="#" class="ve-card-link">En savoir plus <i class="fa fa-long-arrow-right"></i></a>
+                </div>
+                <div class="ve-service-card wow fadeInUp" data-wow-delay="400ms">
+                    <div class="ve-service-icon"><i class="icon-smartphone-1"></i></div>
+                    <h4>Analyse financière</h4>
+                    <p>Visualisez vos dépenses par fournisseur, catégorie d'équipement et période.</p>
+                    <a href="#" class="ve-card-link">En savoir plus <i class="fa fa-long-arrow-right"></i></a>
+                </div>
+                <div class="ve-service-card wow fadeInUp" data-wow-delay="500ms">
+                    <div class="ve-service-icon"><i class="icon-diamond"></i></div>
+                    <h4>Prévisions d'achats</h4>
+                    <p>Anticipez vos besoins futurs en équipements grâce à l'historique de consommation.</p>
+                    <a href="#" class="ve-card-link">En savoir plus <i class="fa fa-long-arrow-right"></i></a>
+                </div>
+                <div class="ve-service-card wow fadeInUp" data-wow-delay="600ms">
+                    <div class="ve-service-icon"><i class="icon-piggy-bank"></i></div>
+                    <h4>Gestion des ventes</h4>
+                    <p>Suivez la revente de vos équipements en stock et vos marges par article.</p>
+                    <a href="#" class="ve-card-link">En savoir plus <i class="fa fa-long-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== WHY US ===== -->
+    <section class="ve-section ve-whyus-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <!-- Image Side -->
+                <div class="col-12 col-lg-5">
+                    <div class="ve-whyus-img-wrap wow fadeInLeft" data-wow-delay="100ms">
+                        <div class="ve-whyus-img-main bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/5.jpg') }});"></div>
+                        <div class="ve-whyus-badge">
+                            <strong>RBAC</strong>
+                            <span>Rôles Administrateur, Supérieur, User</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Content Side -->
+                <div class="col-12 col-lg-7 wow fadeInRight" data-wow-delay="200ms">
+                    <div class="ve-whyus-content">
+                        <span class="ve-section-tag">Pourquoi cette plateforme</span>
+                        <h2>Une Manière Plus Intelligente <span>De Gérer Vos Achats</span></h2>
+                        <p>Une solution pensée pour Sotetel Tunisie : centraliser les achats, sécuriser les validations budgétaires et anticiper les besoins futurs en équipements réseau.</p>
+                        <div class="ve-checklist">
+                            <div class="ve-check-item">
+                                <i class="fa fa-check-circle"></i>
+                                <div><strong>Workflow de validation</strong><p>Chaque commande suit un circuit clair : brouillon, soumission, validation, livraison.</p></div>
+                            </div>
+                            <div class="ve-check-item">
+                                <i class="fa fa-check-circle"></i>
+                                <div><strong>Traçabilité complète</strong><p>Historique horodaté de toutes les actions sur les commandes et les budgets.</p></div>
+                            </div>
+                            <div class="ve-check-item">
+                                <i class="fa fa-check-circle"></i>
+                                <div><strong>Accès par rôle</strong><p>Chaque utilisateur ne voit que ce qui le concerne, selon son niveau de responsabilité.</p></div>
+                            </div>
+                        </div>
+                        <a href="{{ path('app_login') }}" class="ve-btn-primary mt-30">Accéder à la plateforme</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== COUNTERS ===== -->
+    <section class="ve-counter-section">
+        <div class="container">
+            <div class="ve-counter-grid">
+                <div class="ve-counter-item wow fadeInUp" data-wow-delay="100ms">
+                    <i class="fa fa-users"></i>
+                    <strong class="counter" data-count="3">0</strong><span></span>
+                    <p>Rôles utilisateurs</p>
+                </div>
+                <div class="ve-counter-item wow fadeInUp" data-wow-delay="200ms">
+                    <i class="fa fa-briefcase"></i>
+                    <strong class="counter" data-count="5">0</strong><span></span>
+                    <p>Catégories d'équipements</p>
+                </div>
+                <div class="ve-counter-item wow fadeInUp" data-wow-delay="300ms">
+                    <i class="fa fa-globe"></i>
+                    <strong class="counter" data-count="7">0</strong><span></span>
+                    <p>Modules fonctionnels</p>
+                </div>
+                <div class="ve-counter-item wow fadeInUp" data-wow-delay="400ms">
+                    <i class="fa fa-trophy"></i>
+                    <strong class="counter" data-count="1">0</strong><span></span>
+                    <p>Plateforme centralisée</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== TESTIMONIALS ===== -->
+    <section class="ve-section ve-testimonials-section">
+        <div class="container">
+            <div class="ve-section-header text-center">
+                <span class="ve-section-tag">Retours internes</span>
+                <h2>Ce Qu'en Pensent <span>Nos Équipes</span></h2>
+            </div>
+            <div class="ve-testi-grid">
+                <div class="ve-testi-card wow fadeInUp" data-wow-delay="100ms">
+                    <div class="ve-testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <p>"La plateforme nous permet enfin de suivre nos budgets par projet en temps réel, sans fichiers Excel dispersés."</p>
+                    <div class="ve-testi-author">
+                        <div class="ve-testi-avatar bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/32.jpg') }});"></div>
+                        <div><strong>Chef de projet</strong><span>Sotetel Tunisie</span></div>
+                    </div>
+                </div>
+                <div class="ve-testi-card wow fadeInUp" data-wow-delay="250ms">
+                    <div class="ve-testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <p>"Le workflow de validation des commandes d'achat a considérablement réduit nos délais de traitement."</p>
+                    <div class="ve-testi-author">
+                        <div class="ve-testi-avatar bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/33.jpg') }});"></div>
+                        <div><strong>Responsable achats</strong><span>Sotetel Tunisie</span></div>
+                    </div>
+                </div>
+                <div class="ve-testi-card wow fadeInUp" data-wow-delay="400ms">
+                    <div class="ve-testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <p>"Le tableau de bord financier nous donne une vision claire des dépenses par catégorie d'équipement."</p>
+                    <div class="ve-testi-author">
+                        <div class="ve-testi-avatar bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/14.jpg') }});"></div>
+                        <div><strong>Direction financière</strong><span>Sotetel Tunisie</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CTA BANNER ===== -->
+    <section class="ve-cta-banner bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/6.jpg') }});">
+        <div class="ve-cta-overlay"></div>
+        <div class="container ve-cta-content">
+            <div class="row align-items-center">
+                <div class="col-12 col-lg-8">
+                    <h2>Prêt à Prendre le Contrôle de Vos <span>Achats et Budgets ?</span></h2>
+                    <p>Connectez-vous à la plateforme pour gérer vos fournisseurs, commandes, budgets et ventes.</p>
+                </div>
+                <div class="col-12 col-lg-4 text-lg-right">
+                    <a href="{{ path('app_login') }}" class="ve-btn-white">Se connecter</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== LATEST INSIGHTS ===== -->
+    <section class="ve-section ve-insights-section">
+        <div class="container">
+            <div class="ve-section-header text-center">
+                <span class="ve-section-tag">Actualités</span>
+                <h2>Dernières Informations <span>Financières</span></h2>
+                <p>Restez informé des bonnes pratiques en gestion des achats et du budget.</p>
+            </div>
+            <div class="row">
+                <div class="col-12 col-md-4 wow fadeInUp" data-wow-delay="100ms">
+                    <div class="ve-insight-card">
+                        <div class="ve-insight-img bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/10.jpg') }});"></div>
+                        <div class="ve-insight-body">
+                            <span class="ve-insight-cat">Achats</span>
+                            <h5><a href="#">5 bonnes pratiques pour optimiser vos achats réseau</a></h5>
+                            <p>Découvrez les stratégies utilisées pour réduire les coûts d'acquisition d'équipements.</p>
+                            <div class="ve-insight-meta">
+                                <span><i class="fa fa-calendar"></i> Juillet 2026</span>
+                                <a href="#">Lire plus <i class="fa fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4 wow fadeInUp" data-wow-delay="250ms">
+                    <div class="ve-insight-card">
+                        <div class="ve-insight-img bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/11.jpg') }});"></div>
+                        <div class="ve-insight-body">
+                            <span class="ve-insight-cat">Budget</span>
+                            <h5><a href="#">Comprendre le suivi budgétaire par projet</a></h5>
+                            <p>Les facteurs clés pour piloter efficacement un budget alloué sur plusieurs projets.</p>
+                            <div class="ve-insight-meta">
+                                <span><i class="fa fa-calendar"></i> Juillet 2026</span>
+                                <a href="#">Lire plus <i class="fa fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4 wow fadeInUp" data-wow-delay="400ms">
+                    <div class="ve-insight-card">
+                        <div class="ve-insight-img bg-img" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/12.jpg') }});"></div>
+                        <div class="ve-insight-body">
+                            <span class="ve-insight-cat">Prévisions</span>
+                            <h5><a href="#">Anticiper ses besoins en équipements réseau</a></h5>
+                            <p>Les méthodes de prévision les plus adaptées à un historique d'achats limité.</p>
+                            <div class="ve-insight-meta">
+                                <span><i class="fa fa-calendar"></i> Juillet 2026</span>
+                                <a href="#">Lire plus <i class="fa fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== NEWSLETTER ===== -->
+    <section class="ve-newsletter-section">
+        <div class="container">
+            <div class="ve-newsletter-wrap">
+                <div class="ve-nl-left">
+                    <i class="fa fa-envelope-o"></i>
+                    <div>
+                        <h3>Restez Informé</h3>
+                        <p>Recevez les mises à jour de la plateforme et les nouveautés des modules.</p>
+                    </div>
+                </div>
+                <div class="ve-nl-right">
+                    <form class="ve-nl-form" action="#" method="post">
+                        <input type="email" placeholder="Entrez votre adresse email" required>
+                        <button type="submit">S'abonner</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="ve-footer">
+        <div class="container">
+            <div class="row">
+                <!-- Col 1: Brand -->
+                <div class="col-12 col-sm-6 col-lg-4 mb-50">
+                    <div class="ve-footer-brand">
+                        <a href="{{ path('app_home') }}" class="ve-footer-logo">
+                            <img src="{{ asset('assets/vaultedge/img/core-img/logo-sotetel.png') }}" alt="Sotetel Tunisie" class="ve-logo-img ve-logo-img-footer">
+                        </a>
+                        <p>Système intelligent de gestion des achats, du budget et des ventes d'équipements réseau.</p>
+                        <div class="ve-social">
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-twitter"></i></a>
+                            <a href="#"><i class="fa fa-linkedin"></i></a>
+                            <a href="#"><i class="fa fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Col 2: Quick Links -->
+                <div class="col-12 col-sm-6 col-lg-2 mb-50">
+                    <h5 class="ve-footer-title">Liens rapides</h5>
+                    <ul class="ve-footer-links">
+                        <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                        <li><a href="#">Modules</a></li>
+                        <li><a href="#">Services</a></li>
+                        <li><a href="#">Insights</a></li>
+                        <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                    </ul>
+                </div>
+                <!-- Col 3: Modules -->
+                <div class="col-12 col-sm-6 col-lg-3 mb-50">
+                    <h5 class="ve-footer-title">Nos Modules</h5>
+                    <ul class="ve-footer-links">
+                        <li><a href="#">Gestion des fournisseurs</a></li>
+                        <li><a href="#">Commandes d'achat</a></li>
+                        <li><a href="#">Budget par projet</a></li>
+                        <li><a href="#">Analyse financière</a></li>
+                        <li><a href="#">Gestion des ventes</a></li>
+                    </ul>
+                </div>
+                <!-- Col 4: Contact -->
+                <div class="col-12 col-sm-6 col-lg-3 mb-50">
+                    <h5 class="ve-footer-title">Contact</h5>
+                    <ul class="ve-footer-contact">
+                        <li><i class="fa fa-map-marker"></i> Tunis, Tunisie</li>
+                        <li><i class="fa fa-phone"></i> +216 XX XXX XXX</li>
+                        <li><i class="fa fa-envelope"></i> contact@sotetel.tn</li>
+                        <li><i class="fa fa-clock-o"></i> Lun–Ven, 8h30 – 17h30</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Bottom Bar -->
+        <div class="ve-footer-bottom">
+            <div class="container">
+                <div class="ve-footer-bottom-inner">
+                    <p>Copyright &copy; {{ "now"|date("Y") }} Sotetel Tunisie. Tous droits réservés.</p>
+                    <ul>
+                        <li><a href="#">Politique de confidentialité</a></li>
+                        <li><a href="#">Conditions d'utilisation</a></li>
+                        <li><a href="#">Politique de cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ asset('assets/vaultedge/js/jquery/jquery-2.2.4.min.js') }}"></script>
+    <script src="{{ asset('assets/vaultedge/js/bootstrap/popper.min.js') }}"></script>
+    <script src="{{ asset('assets/vaultedge/js/bootstrap/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('assets/vaultedge/js/plugins/plugins.js') }}"></script>
+    <script src="{{ asset('assets/vaultedge/js/active.js') }}"></script>
+    <script src="{{ asset('assets/vaultedge/js/vaultedge.js') }}"></script>
+    <script src="{{ asset('assets/vaultedge/js/premium.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,186 @@
+/* ============================================================
+   ACCOUNT PAGE — Mon compte
+   Réutilise les variables --ve-* et classes .auth-* existantes
+   ============================================================ */
+
+.account-page {
+    min-height: 100vh;
+    background: var(--ve-light);
+    padding: 60px 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.account-container {
+    width: 100%;
+    max-width: 720px;
+}
+
+.account-header-card {
+    background: linear-gradient(135deg, var(--ve-dark) 0%, var(--ve-navy) 100%);
+    border-radius: 20px;
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin: 24px 0 28px;
+    box-shadow: 0 20px 50px rgba(13,27,42,0.15);
+}
+
+.account-photo-wrap {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 3px solid var(--ve-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.account-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.account-photo-wrap i {
+    font-size: 40px;
+    color: rgba(255,255,255,0.5);
+}
+
+.account-header-info h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 8px;
+}
+.account-role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(212,160,23,0.15);
+    border: 1px solid rgba(212,160,23,0.35);
+    color: var(--ve-gold);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 5px 14px;
+    border-radius: 50px;
+    margin-bottom: 12px;
+}
+.account-header-info p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.account-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 24px;
+    border: 1px solid var(--ve-border);
+    box-shadow: 0 20px 50px rgba(13,27,42,0.06);
+}
+
+.account-card-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--ve-dark);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.account-card-title i { color: var(--ve-gold); }
+
+.account-danger-zone {
+    border: 1px solid rgba(220,53,69,0.25);
+    background: rgba(220,53,69,0.03);
+}
+.account-danger-title { color: #c0392b; }
+.account-danger-title i { color: #c0392b; }
+.account-danger-text {
+    font-size: 14px;
+    color: var(--ve-text);
+    margin-bottom: 22px;
+    line-height: 1.7;
+}
+.account-danger-btn {
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    padding: 13px 26px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+.account-danger-btn:hover {
+    background: #c0392b;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(220,53,69,0.3);
+}
+
+/* Modale de confirmation */
+.account-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13,27,42,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+}
+.account-modal-overlay.open {
+    display: flex;
+}
+.account-modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 36px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.3);
+}
+.account-modal h3 {
+    font-size: 19px;
+    font-weight: 900;
+    color: #c0392b;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.account-modal p {
+    font-size: 14px;
+    color: var(--ve-text);
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+.account-modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+.account-modal-actions button {
+    flex: 1;
+}
+
+@media (max-width: 600px) {
+    .account-header-card { flex-direction: column; text-align: center; }
+    .account-card { padding: 28px 20px; }
+    .auth-form-row { grid-template-columns: 1fr; }
+}

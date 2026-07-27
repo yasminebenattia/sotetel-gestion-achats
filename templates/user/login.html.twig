@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Connexion - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="auth-page">
+
+    <!-- ===== LEFT PANEL — Branding ===== -->
+    <div class="auth-left">
+        <div class="auth-left-inner">
+            <div class="auth-logo">
+                <a href="{{ path('app_home') }}">
+                    <img src="{{ asset('assets/vaultedge/img/core-img/logo-sotetel.png') }}" alt="Sotetel Tunisie">
+                </a>
+            </div>
+
+            <div class="auth-left-content">
+                <h1>Bienvenue Sur Votre <span>Espace Sotetel</span></h1>
+                <p>Gérez vos achats, votre budget et vos ventes d'équipements réseau en toute sécurité, avec un accès adapté à votre rôle.</p>
+
+                <div class="auth-features">
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon"><i class="fa fa-lock"></i></div>
+                        <div class="auth-feature-text">
+                            <strong>Accès sécurisé par rôle</strong>
+                            <span>Administrateur, Supérieur, User</span>
+                        </div>
+                    </div>
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon"><i class="fa fa-line-chart"></i></div>
+                        <div class="auth-feature-text">
+                            <strong>Suivi budgétaire en temps réel</strong>
+                            <span>Par projet, par catégorie</span>
+                        </div>
+                    </div>
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon"><i class="fa fa-history"></i></div>
+                        <div class="auth-feature-text">
+                            <strong>Traçabilité complète</strong>
+                            <span>Historique de toutes les actions</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-quote">
+                <p>"Une plateforme unique pour piloter l'ensemble du cycle achats-budget-ventes de nos équipements réseau."</p>
+                <span>— Sotetel Tunisie</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RIGHT PANEL — Forms ===== -->
+    <div class="auth-right">
+        <div class="auth-card">
+
+            <a href="{{ path('app_home') }}" class="auth-back-home">
+                <i class="fa fa-arrow-left"></i> Retour à l'accueil
+            </a>
+
+            <!-- Tabs -->
+            <div class="auth-tabs" id="authTabs">
+                <div class="auth-tab{{ active_tab is not defined or active_tab == 'login' ? ' active' : '' }}" data-tab="login" onclick="switchAuthTab('login')">Connexion</div>
+                <div class="auth-tab{{ active_tab is defined and active_tab == 'register' ? ' active' : '' }}" data-tab="register" onclick="switchAuthTab('register')">Créer un compte</div>
+                <div class="auth-tab-indicator" id="authTabIndicator"></div>
+            </div>
+
+            {% for flash_success in app.flashes('success') %}
+                <div class="auth-alert">
+                    <i class="fa fa-check-circle"></i> {{ flash_success }}
+                </div>
+            {% endfor %}
+
+            {% for flash_error in app.flashes('error') %}
+                <div class="auth-alert auth-alert-error">
+                    <i class="fa fa-exclamation-circle"></i> {{ flash_error }}
+                </div>
+            {% endfor %}
+
+            {% if login_error|default(false) %}
+                <div class="auth-alert auth-alert-error">
+                    <i class="fa fa-exclamation-circle"></i> Email ou mot de passe incorrect.
+                </div>
+            {% endif %}
+
+            <!-- ===== LOGIN PANEL ===== -->
+            <div class="auth-panel{{ active_tab is not defined or active_tab == 'login' ? ' active' : '' }}" id="panel-login">
+                <h2 class="auth-title">Connexion</h2>
+                <p class="auth-subtitle">Accédez à votre espace de gestion des achats.</p>
+
+                <form method="post" action="{{ path('app_login') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                    <div class="auth-form-group">
+                        <label for="login_email">Adresse Gmail</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa fa-envelope auth-input-icon"></i>
+                            <input type="email" id="login_email" name="email" placeholder="vous@gmail.com" value="{{ login_error|default(false) ? last_username|default('') : '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-form-group">
+                        <label for="login_password">Mot de passe</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa fa-lock auth-input-icon"></i>
+                            <input type="password" id="login_password" name="password" placeholder="••••••••" required>
+                            <button type="button" class="auth-toggle-pass" onclick="togglePassword('login_password', this)">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="auth-options">
+                        <label class="auth-remember">
+                            <input type="checkbox" name="_remember_me">
+                            Se souvenir de moi
+                        </label>
+                        <a href="{{ path('app_forgot_password_request') }}" class="auth-forgot" id="authForgotLink">Mot de passe oublié ?</a>
+                    </div>
+
+                    <button type="submit" class="auth-submit">
+                        Se connecter <i class="fa fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="auth-divider">ou</div>
+                <p class="auth-switch-text">
+                    Pas encore de compte ?
+                    <span class="auth-switch-link" onclick="switchAuthTab('register')">Créer un compte</span>
+                </p>
+            </div>
+
+            <!-- ===== REGISTER PANEL ===== -->
+            <div class="auth-panel{{ active_tab is defined and active_tab == 'register' ? ' active' : '' }}" id="panel-register">
+                <h2 class="auth-title">Créer un compte</h2>
+                <p class="auth-subtitle">Renseignez vos informations pour rejoindre la plateforme.</p>
+
+                <form method="post" action="{{ path('app_register') }}" enctype="multipart/form-data">
+
+                    <!-- Photo -->
+                    <div class="auth-photo-upload">
+                        <div class="auth-photo-preview" id="photoPreview">
+                            <i class="fa fa-user"></i>
+                            <img id="photoPreviewImg" src="" alt="Aperçu photo">
+                        </div>
+                        <div>
+                            <label class="auth-photo-btn" for="photoInput">
+                                <i class="fa fa-camera"></i> Choisir une photo
+                            </label>
+                            <input type="file" id="photoInput" name="photo" class="auth-file-input" accept="image/*" onchange="previewPhoto(event)">
+                            <span class="auth-photo-hint">JPG ou PNG, 2 Mo max (facultatif)</span>
+                        </div>
+                    </div>
+
+                    <div class="auth-form-row">
+                        <div class="auth-form-group">
+                            <label for="reg_nom">Nom</label>
+                            <div class="auth-input-wrap">
+                                <i class="fa fa-user auth-input-icon"></i>
+                                <input type="text" id="reg_nom" name="nom" placeholder="Ben Ali" value="{{ old_input.nom|default('') }}" required>
+                            </div>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="reg_prenom">Prénom</label>
+                            <div class="auth-input-wrap">
+                                <i class="fa fa-user auth-input-icon"></i>
+                                <input type="text" id="reg_prenom" name="prenom" placeholder="Ahmed" value="{{ old_input.prenom|default('') }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="auth-form-group">
+                        <label for="reg_email">Adresse Gmail</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa fa-envelope auth-input-icon"></i>
+                            <input type="email" id="reg_email" name="email" placeholder="vous@gmail.com" pattern=".+@gmail\.com" title="Merci d'utiliser une adresse Gmail" value="{{ old_input.email|default('') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-form-row">
+                        <div class="auth-form-group">
+                            <label for="reg_telephone">Numéro de téléphone</label>
+                            <div class="auth-input-wrap">
+                                <i class="fa fa-phone auth-input-icon"></i>
+                                <input type="tel" id="reg_telephone" name="telephone" placeholder="XX XXX XXX" pattern="[0-9]{8}" maxlength="8" inputmode="numeric" value="{{ old_input.telephone|default('') }}" required>
+                            </div>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="reg_role">Rôle</label>
+                            <div class="auth-input-wrap">
+                                <i class="fa fa-id-badge auth-input-icon"></i>
+                                <select id="reg_role" name="role" required>
+                                    <option value="" disabled {{ old_input.role|default('') == '' ? 'selected' : '' }}>Choisir...</option>
+                                    <option value="ROLE_USER" {{ old_input.role|default('') == 'ROLE_USER' ? 'selected' : '' }}>User</option>
+                                    <option value="ROLE_SUPERIEUR" {{ old_input.role|default('') == 'ROLE_SUPERIEUR' ? 'selected' : '' }}>Supérieur</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="auth-form-group">
+                        <label for="reg_password">Mot de passe</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa fa-lock auth-input-icon"></i>
+                            <input type="password" id="reg_password" name="password" placeholder="••••••••" minlength="8" required>
+                            <button type="button" class="auth-toggle-pass" onclick="togglePassword('reg_password', this)">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="auth-form-group">
+                        <label for="reg_password_confirm">Confirmer le mot de passe</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa fa-lock auth-input-icon"></i>
+                            <input type="password" id="reg_password_confirm" name="password_confirm" placeholder="••••••••" minlength="8" required>
+                            <button type="button" class="auth-toggle-pass" onclick="togglePassword('reg_password_confirm', this)">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="auth-submit" style="margin-top: 8px;">
+                        Créer mon compte <i class="fa fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <p class="auth-switch-text">
+                    Déjà un compte ?
+                    <span class="auth-switch-link" onclick="switchAuthTab('login')">Se connecter</span>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="{{ asset('assets/vaultedge/js/jquery/jquery-2.2.4.min.js') }}"></script>
+<script>
+    function switchAuthTab(tab) {
+        document.querySelectorAll('.auth-tab').forEach(function (el) {
+            el.classList.toggle('active', el.dataset.tab === tab);
+        });
+        document.querySelectorAll('.auth-panel').forEach(function (el) {
+            el.classList.toggle('active', el.id === 'panel-' + tab);
+        });
+        document.getElementById('authTabIndicator').style.transform =
+            tab === 'register' ? 'translateX(100%)' : 'translateX(0)';
+    }
+
+ 
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    function previewPhoto(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        const preview = document.getElementById('photoPreview');
+        const img = document.getElementById('photoPreviewImg');
+        reader.onload = function (e) {
+            img.src = e.target.result;
+            preview.classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // ============================================================
+    // Messages de validation personnalisés (français) pour tous
+    // les champs obligatoires, à la place du message générique
+    // du navigateur.
+    // ============================================================
+    function customValidationMessage(input, requiredMessage, patternMessage) {
+        if (!input) return;
+        input.addEventListener('invalid', function () {
+            if (input.validity.valueMissing) {
+                input.setCustomValidity(requiredMessage);
+            } else if (input.validity.patternMismatch && patternMessage) {
+                input.setCustomValidity(patternMessage);
+            } else {
+                input.setCustomValidity(requiredMessage);
+            }
+        });
+        input.addEventListener('input', function () {
+            input.setCustomValidity('');
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // ---- Formulaire de connexion ----
+        const loginEmailInput = document.getElementById('login_email');
+        const authForgotLink = document.getElementById('authForgotLink');
+        const baseForgotUrl = authForgotLink ? authForgotLink.getAttribute('href') : '';
+
+        if (loginEmailInput && authForgotLink) {
+            loginEmailInput.addEventListener('input', function () {
+                const val = loginEmailInput.value.trim();
+                if (val !== '') {
+                    authForgotLink.setAttribute('href', baseForgotUrl + '?email=' + encodeURIComponent(val));
+                } else {
+                    authForgotLink.setAttribute('href', baseForgotUrl);
+                }
+            });
+        }
+
+        customValidationMessage(loginEmailInput, 'Merci de renseigner votre adresse email.');
+        customValidationMessage(document.getElementById('login_password'), 'Le mot de passe est obligatoire.');
+
+        // ---- Formulaire d'inscription ----
+        customValidationMessage(document.getElementById('reg_nom'), 'Le nom est obligatoire.');
+        customValidationMessage(document.getElementById('reg_prenom'), 'Le prénom est obligatoire.');
+        customValidationMessage(document.getElementById('reg_email'), 'Merci de renseigner une adresse Gmail valide.');
+        customValidationMessage(document.getElementById('reg_telephone'), 'Le numéro de téléphone est obligatoire.', 'Le numéro de téléphone doit contenir exactement 8 chiffres.');
+        customValidationMessage(document.getElementById('reg_role'), 'Merci de choisir un rôle.');
+        customValidationMessage(document.getElementById('reg_password'), 'Le mot de passe est obligatoire (8 caractères minimum).');
+
+        // Vérification en temps réel que les 2 mots de passe correspondent
+        const regPassword = document.getElementById('reg_password');
+        const regPasswordConfirm = document.getElementById('reg_password_confirm');
+
+        function checkPasswordsMatch() {
+            if (regPasswordConfirm.value === '') {
+                regPasswordConfirm.setCustomValidity('Merci de confirmer votre mot de passe.');
+            } else if (regPassword.value !== regPasswordConfirm.value) {
+                regPasswordConfirm.setCustomValidity('Les deux mots de passe ne correspondent pas.');
+            } else {
+                regPasswordConfirm.setCustomValidity('');
+            }
+        }
+
+        regPassword.addEventListener('input', checkPasswordsMatch);
+        regPasswordConfirm.addEventListener('input', checkPasswordsMatch);
+    });
+</script>
+</body>
+</html>

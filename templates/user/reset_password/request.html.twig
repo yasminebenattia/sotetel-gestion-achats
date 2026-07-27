@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Mot de passe oublié - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="auth-page">
+    <div class="auth-left">
+        <div class="auth-left-inner">
+            <div class="auth-logo">
+                <a href="{{ path('app_home') }}">
+                    <img src="{{ asset('assets/vaultedge/img/core-img/logo-sotetel.png') }}" alt="Sotetel Tunisie">
+                </a>
+            </div>
+            <div class="auth-left-content">
+                <h1>Mot de Passe <span>Oublié ?</span></h1>
+                <p>Pas de panique. Indique-nous ton adresse Gmail et nous t'enverrons un lien sécurisé pour en choisir un nouveau.</p>
+                <div class="auth-features">
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon"><i class="fa fa-envelope"></i></div>
+                        <div class="auth-feature-text">
+                            <strong>Lien envoyé par email</strong>
+                            <span>Valable 1 heure</span>
+                        </div>
+                    </div>
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon"><i class="fa fa-lock"></i></div>
+                        <div class="auth-feature-text">
+                            <strong>Réinitialisation sécurisée</strong>
+                            <span>Lien à usage unique</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="auth-quote">
+                <p>"Une plateforme unique pour piloter l'ensemble du cycle achats-budget-ventes de nos équipements réseau."</p>
+                <span>— Sotetel Tunisie</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <a href="{{ path('app_login') }}" class="auth-back-home">
+                <i class="fa fa-arrow-left"></i> Retour à la connexion
+            </a>
+
+            <h2 class="auth-title">Mot de passe oublié</h2>
+            <p class="auth-subtitle">Entrez votre adresse Gmail, nous vous enverrons un lien de réinitialisation.</p>
+
+            {{ form_start(requestForm) }}
+                {{ form_errors(requestForm) }}
+
+                <div class="auth-form-group">
+                    <label for="{{ ('reset_password_request_form_email')|e('html_attr') }}">Adresse Gmail</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa fa-envelope auth-input-icon"></i>
+                        {{ form_widget(requestForm.email, {
+                            'attr': {
+                                'placeholder': 'vous@gmail.com',
+                                'class': ''
+                            }
+                        }) }}
+                    </div>
+                    {{ form_errors(requestForm.email) }}
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Envoyer le lien <i class="fa fa-arrow-right"></i>
+                </button>
+            {{ form_end(requestForm) }}
+
+            <p class="auth-switch-text">
+                Vous vous souvenez de votre mot de passe ?
+                <a href="{{ path('app_login') }}">Se connecter</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

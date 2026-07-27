@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Mon compte - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="account-page">
+    <div class="account-container">
+
+        <a href="{{ path('app_home') }}" class="auth-back-home">
+            <i class="fa fa-arrow-left"></i> Retour à l'accueil
+        </a>
+
+        {% for flash_success in app.flashes('account_success') %}
+            <div class="auth-alert">
+                <i class="fa fa-check-circle"></i> {{ flash_success }}
+            </div>
+        {% endfor %}
+
+        {% for flash_error in app.flashes('account_error') %}
+            <div class="auth-alert auth-alert-error">
+                <i class="fa fa-exclamation-circle"></i> {{ flash_error }}
+            </div>
+        {% endfor %}
+
+        <!-- ===== EN-TÊTE PROFIL ===== -->
+        <div class="account-header-card">
+            <div class="account-photo-wrap">
+                {% if user.photo %}
+                    <img src="{{ asset('uploads/photos/' ~ user.photo) }}" alt="{{ user.nomComplet }}">
+                {% else %}
+                    <i class="fa fa-user"></i>
+                {% endif %}
+            </div>
+            <div class="account-header-info">
+                <h1>{{ user.nomComplet }}</h1>
+                <span class="account-role-badge">
+                    {% if 'ROLE_ADMIN' in user.roles %}
+                        <i class="fa fa-shield"></i> Administrateur
+                    {% elseif 'ROLE_SUPERIEUR' in user.roles %}
+                        <i class="fa fa-star"></i> Supérieur
+                    {% else %}
+                        <i class="fa fa-user"></i> User
+                    {% endif %}
+                </span>
+                <p><i class="fa fa-envelope"></i> {{ user.email }}</p>
+                <p><i class="fa fa-calendar"></i> Membre depuis le {{ user.dateCreation|date('d/m/Y') }}</p>
+            </div>
+        </div>
+
+        <!-- ===== MODIFIER MES INFORMATIONS ===== -->
+        <div class="account-card">
+            <h2 class="account-card-title"><i class="fa fa-pencil"></i> Modifier mes informations</h2>
+
+            <form method="post" action="{{ path('app_account_edit') }}" enctype="multipart/form-data">
+
+                <div class="auth-photo-upload">
+                    <div class="auth-photo-preview{{ user.photo ? ' has-image' : '' }}" id="photoPreview">
+                        <i class="fa fa-user"></i>
+                        <img id="photoPreviewImg" src="{{ user.photo ? asset('uploads/photos/' ~ user.photo) : '' }}" alt="Aperçu photo">
+                    </div>
+                    <div>
+                        <label class="auth-photo-btn" for="photoInput">
+                            <i class="fa fa-camera"></i> Changer la photo
+                        </label>
+                        <input type="file" id="photoInput" name="photo" class="auth-file-input" accept="image/*" onchange="previewPhoto(event)">
+                        <span class="auth-photo-hint">JPG ou PNG, 2 Mo max</span>
+                    </div>
+                </div>
+
+                <div class="auth-form-row">
+                    <div class="auth-form-group">
+                        <label for="acc_nom">Nom</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa fa-user auth-input-icon"></i>
+                            <input type="text" id="acc_nom" name="nom" value="{{ user.nom }}" required>
+                        </div>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="acc_prenom">Prénom</label>
+                        <div class="auth-input-wrap">
+                            <i class="fa fa-user auth-input-icon"></i>
+                            <input type="text" id="acc_prenom" name="prenom" value="{{ user.prenom }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="acc_email">Adresse Gmail</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa fa-envelope auth-input-icon"></i>
+                        <input type="email" id="acc_email" value="{{ user.email }}" disabled>
+                    </div>
+                    <span class="auth-photo-hint">L'adresse email ne peut pas être modifiée.</span>
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="acc_telephone">Numéro de téléphone</label>
+                    <div class="auth-input-wrap">
+                        <i class="fa fa-phone auth-input-icon"></i>
+                        <input type="tel" id="acc_telephone" name="telephone" value="{{ user.telephone }}" pattern="[0-9]{8}" maxlength="8" inputmode="numeric" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Enregistrer les modifications <i class="fa fa-check"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- ===== SÉCURITÉ & MOT DE PASSE ===== -->
+        <div class="account-card">
+            <h2 class="account-card-title"><i class="fa fa-key"></i> Sécurité & Mot de passe</h2>
+            <p style="font-size: 14px; color: #4a5568; margin-bottom: 16px;">
+                Besoin de changer votre mot de passe ? Cliquez ci-dessous pour recevoir un lien de réinitialisation sécurisé par email sur <strong>{{ user.email }}</strong>.
+            </p>
+            <a href="{{ path('app_forgot_password_request') }}" class="auth-submit" style="display: inline-block; text-decoration: none; text-align: center; background-color: #d4a017; color: #0d1b2a;">
+                <i class="fa fa-envelope"></i> Recevoir le lien de réinitialisation par email
+            </a>
+        </div>
+
+        <!-- ===== ZONE DANGER — SUPPRESSION DU COMPTE ===== -->
+        <div class="account-card account-danger-zone">
+            <h2 class="account-card-title account-danger-title"><i class="fa fa-exclamation-triangle"></i> Zone de danger</h2>
+            <p class="account-danger-text">
+                La suppression de votre compte est <strong>définitive et irréversible</strong>.
+                Toutes vos données seront perdues.
+            </p>
+
+            <button type="button" class="account-danger-btn" onclick="document.getElementById('deleteModal').classList.add('open')">
+                <i class="fa fa-trash"></i> Supprimer mon compte
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ===== MODALE DE CONFIRMATION DE SUPPRESSION ===== -->
+<div class="account-modal-overlay" id="deleteModal">
+    <div class="account-modal">
+        <h3><i class="fa fa-exclamation-triangle"></i> Confirmer la suppression</h3>
+        <p>Cette action est irréversible. Saisissez votre mot de passe pour confirmer la suppression définitive de votre compte.</p>
+
+        <form method="post" action="{{ path('app_account_delete') }}">
+            <div class="auth-form-group">
+                <label for="confirm_password">Mot de passe</label>
+                <div class="auth-input-wrap">
+                    <i class="fa fa-lock auth-input-icon"></i>
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="account-modal-actions">
+                <button type="button" class="ve-btn-ghost" onclick="document.getElementById('deleteModal').classList.remove('open')">
+                    Annuler
+                </button>
+                <button type="submit" class="account-danger-btn">
+                    Confirmer la suppression
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function previewPhoto(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        const preview = document.getElementById('photoPreview');
+        const img = document.getElementById('photoPreviewImg');
+        reader.onload = function (e) {
+            img.src = e.target.result;
+            preview.classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+</body>
+</html>
