@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{{ fournisseur.nom }} - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="account-page">
+    <div class="account-container">
+
+        <a href="{{ path('app_fournisseur_index') }}" class="auth-back-home">
+            <i class="fa fa-arrow-left"></i> Retour à la liste
+        </a>
+
+        <div class="account-header-card">
+            <div class="account-photo-wrap">
+                {% if fournisseur.logo %}
+                    <img src="{{ asset('uploads/fournisseurs/' ~ fournisseur.logo) }}" alt="{{ fournisseur.nom }}">
+                {% else %}
+                    <i class="fa fa-truck"></i>
+                {% endif %}
+            </div>
+            <div class="account-header-info">
+                <h1>{{ fournisseur.nom }}</h1>
+                <span class="account-role-badge">
+                    {% if fournisseur.isActif %}<i class="fa fa-check-circle"></i> Actif{% else %}<i class="fa fa-times-circle"></i> Inactif{% endif %}
+                </span>
+                {% if fournisseur.email %}<p><i class="fa fa-envelope"></i> {{ fournisseur.email }}</p>{% endif %}
+                {% if fournisseur.telephone %}<p><i class="fa fa-phone"></i> {{ fournisseur.telephone }}</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="account-card">
+            <h2 class="account-card-title"><i class="fa fa-info-circle"></i> Informations</h2>
+
+            <div class="auth-form-row">
+                <div>
+                    <span class="auth-photo-hint">Matricule fiscal</span>
+                    <p style="margin-top:4px; font-weight:600; color:var(--ve-dark);">{{ fournisseur.matriculeFiscal|default('Non renseigné') }}</p>
+                </div>
+                <div>
+                    <span class="auth-photo-hint">Évaluation</span>
+                    <p style="margin-top:4px; font-weight:600; color:var(--ve-dark);">
+                        {{ fournisseur.evaluation is not null ? fournisseur.evaluation ~ '/10' : 'Non évalué' }}
+                    </p>
+                </div>
+            </div>
+
+            <div style="margin-top:16px;">
+                <span class="auth-photo-hint">Adresse</span>
+                <p style="margin-top:4px; color:var(--ve-dark);">{{ fournisseur.adresse|default('Non renseignée')|nl2br }}</p>
+            </div>
+
+            <div style="margin-top:16px;">
+                <span class="auth-photo-hint">Fournisseur enregistré depuis le</span>
+                <p style="margin-top:4px; color:var(--ve-dark);">{{ fournisseur.dateCreation|date('d/m/Y') }}</p>
+            </div>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_fournisseur_edit', {id: fournisseur.id}) }}" class="auth-submit" style="text-decoration:none; display:flex; margin-top:28px;">
+                    <i class="fa fa-pencil"></i> Modifier ce fournisseur
+                </a>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

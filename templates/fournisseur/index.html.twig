@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Fournisseurs - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/admin-users.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/fournisseur.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="account-page">
+    <div class="account-container fourn-page-container">
+
+        <a href="{{ path('app_home') }}" class="auth-back-home">
+            <i class="fa fa-arrow-left"></i> Retour à l'accueil
+        </a>
+
+        <div class="admin-users-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h1><i class="fa fa-truck"></i> Fournisseurs</h1>
+                <p>{{ fournisseurs|length }} fournisseur{{ fournisseurs|length > 1 ? 's' : '' }} enregistré{{ fournisseurs|length > 1 ? 's' : '' }}</p>
+            </div>
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_fournisseur_new') }}" class="auth-submit" style="text-decoration:none; width:auto; padding:12px 24px;">
+                    <i class="fa fa-plus"></i> Nouveau fournisseur
+                </a>
+            {% endif %}
+        </div>
+
+        {% for flash_success in app.flashes('success') %}
+            <div class="auth-alert"><i class="fa fa-check-circle"></i> {{ flash_success }}</div>
+        {% endfor %}
+
+        <!-- ===== DIAPORAMA — Fournisseurs les mieux notés ===== -->
+        {% set topFournisseurs = fournisseurs|filter(f => f.evaluation is not null)|sort((a, b) => b.evaluation <=> a.evaluation)|slice(0, 5) %}
+        <div class="fourn-carousel" id="fournCarousel">
+            {% if topFournisseurs is empty %}
+                <div class="fourn-slide active">
+                    <div class="fourn-carousel-empty">
+                        <span>Aucune évaluation de fournisseur pour le moment</span>
+                    </div>
+                </div>
+            {% else %}
+                {% for f in topFournisseurs %}
+                    <div class="fourn-slide{{ loop.first ? ' active' : '' }}" data-slide="{{ loop.index0 }}">
+                        {% if f.logo %}
+                            <div class="fourn-slide-bg" style="background-image:url({{ asset('uploads/fournisseurs/' ~ f.logo) }});"></div>
+                        {% else %}
+                            <div class="fourn-slide-bg" style="background-image:url({{ asset('assets/vaultedge/img/bg-img/' ~ ((loop.index0 % 6) + 1) ~ '.jpg') }});"></div>
+                        {% endif %}
+                        <div class="fourn-slide-content">
+                            <div class="fourn-slide-logo">
+                                {% if f.logo %}
+                                    <img src="{{ asset('uploads/fournisseurs/' ~ f.logo) }}" alt="{{ f.nom }}">
+                                {% else %}
+                                    <i class="fa fa-truck"></i>
+                                {% endif %}
+                            </div>
+                            <div class="fourn-slide-text">
+                                <span class="fourn-slide-badge"><i class="fa fa-star"></i> {{ f.evaluation }}/10 — Top fournisseur</span>
+                                <h3>{{ f.nom }}</h3>
+                                <p>{{ f.email|default('Fournisseur partenaire Sotetel') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                {% if topFournisseurs|length > 1 %}
+                    <div class="fourn-carousel-dots">
+                        {% for f in topFournisseurs %}
+                            <div class="fourn-dot{{ loop.first ? ' active' : '' }}" data-dot="{{ loop.index0 }}" onclick="fournGoToSlide({{ loop.index0 }})"></div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- ===== GRILLE DE CARTES ===== -->
+        {% if fournisseurs is empty %}
+            <div class="fourn-empty-state">
+                <i class="fa fa-truck"></i>
+                <p>Aucun fournisseur enregistré pour le moment.</p>
+            </div>
+        {% else %}
+            <div class="fourn-grid">
+                {% for f in fournisseurs %}
+                    <div class="fourn-card">
+                        <div class="fourn-card-top">
+                            <div class="fourn-card-logo">
+                                {% if f.logo %}
+                                    <img src="{{ asset('uploads/fournisseurs/' ~ f.logo) }}" alt="{{ f.nom }}">
+                                {% else %}
+                                    <i class="fa fa-truck"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="fourn-card-name">{{ f.nom }}</div>
+                                <span class="fourn-card-status {{ f.isActif ? 'actif' : 'inactif' }}">
+                                    <i class="fa fa-circle" style="font-size:6px;"></i> {{ f.isActif ? 'Actif' : 'Inactif' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="fourn-card-stars">
+                            {% set stars = f.evaluation is not null ? (f.evaluation / 2)|round(0, 'floor') : 0 %}
+                            {% for i in 1..5 %}
+                                <i class="fa fa-star{{ i <= stars ? ' filled' : '' }}"></i>
+                            {% endfor %}
+                            <span>{{ f.evaluation is not null ? f.evaluation ~ '/10' : 'Non évalué' }}</span>
+                        </div>
+
+                        <div class="fourn-card-info">
+                            {% if f.email %}<div><i class="fa fa-envelope"></i> {{ f.email }}</div>{% endif %}
+                            {% if f.telephone %}<div><i class="fa fa-phone"></i> {{ f.telephone }}</div>{% endif %}
+                            {% if f.matriculeFiscal %}<div><i class="fa fa-id-card"></i> {{ f.matriculeFiscal }}</div>{% endif %}
+                        </div>
+
+                        <div class="fourn-card-actions">
+                            <a href="{{ path('app_fournisseur_show', {id: f.id}) }}" class="ve-btn-ghost">
+                                <i class="fa fa-eye"></i> Voir
+                            </a>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a href="{{ path('app_fournisseur_edit', {id: f.id}) }}" class="ve-btn-ghost">
+                                    <i class="fa fa-pencil"></i>
+                                </a>
+                                <form method="post" action="{{ path('app_fournisseur_delete', {id: f.id}) }}" onsubmit="return confirm('Supprimer ce fournisseur ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ f.id) }}">
+                                    <button type="submit" class="fourn-card-delete-btn" title="Supprimer">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+    let fournCurrentSlide = 0;
+    let fournSlideCount = document.querySelectorAll('.fourn-slide').length;
+
+    function fournGoToSlide(index) {
+        document.querySelectorAll('.fourn-slide').forEach(function (el, i) {
+            el.classList.toggle('active', i === index);
+        });
+        document.querySelectorAll('.fourn-dot').forEach(function (el, i) {
+            el.classList.toggle('active', i === index);
+        });
+        fournCurrentSlide = index;
+    }
+
+    if (fournSlideCount > 1) {
+        setInterval(function () {
+            fournCurrentSlide = (fournCurrentSlide + 1) % fournSlideCount;
+            fournGoToSlide(fournCurrentSlide);
+        }, 4500);
+    }
+</script>
+</body>
+</html>

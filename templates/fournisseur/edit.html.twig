@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Modifier le fournisseur - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="account-page">
+    <div class="account-container">
+
+        <a href="{{ path('app_fournisseur_index') }}" class="auth-back-home">
+            <i class="fa fa-arrow-left"></i> Retour à la liste
+        </a>
+
+        <div class="account-card">
+            <h2 class="account-card-title"><i class="fa fa-pencil"></i> Modifier le fournisseur</h2>
+
+            {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+                <div class="auth-photo-upload">
+                    <div class="auth-photo-preview{{ fournisseur.logo ? ' has-image' : '' }}" id="logoPreview">
+                        <i class="fa fa-truck"></i>
+                        <img id="logoPreviewImg" src="{{ fournisseur.logo ? asset('uploads/fournisseurs/' ~ fournisseur.logo) : '' }}" alt="Aperçu logo">
+                    </div>
+                    <div>
+                        <label class="auth-photo-btn" for="{{ ('fournisseur_logoFile')|e('html_attr') }}">
+                            <i class="fa fa-camera"></i> Choisir un logo
+                        </label>
+                        {{ form_widget(form.logoFile, {'attr': {'class': 'auth-file-input', 'onchange': 'previewLogo(event)'}}) }}
+                        <span class="auth-photo-hint">JPG, PNG ou WEBP, 2 Mo max (facultatif)</span>
+                    </div>
+                </div>
+                {{ form_errors(form.logoFile) }}
+
+                <div class="auth-form-row">
+                    <div class="auth-form-group">
+                        {{ form_label(form.nom) }}
+                        {{ form_widget(form.nom) }}
+                        {{ form_errors(form.nom) }}
+                    </div>
+                    <div class="auth-form-group">
+                        {{ form_label(form.email) }}
+                        {{ form_widget(form.email) }}
+                        {{ form_errors(form.email) }}
+                    </div>
+                </div>
+
+                <div class="auth-form-row">
+                    <div class="auth-form-group">
+                        {{ form_label(form.telephone) }}
+                        {{ form_widget(form.telephone) }}
+                        {{ form_errors(form.telephone) }}
+                    </div>
+                    <div class="auth-form-group">
+                        {{ form_label(form.matriculeFiscal) }}
+                        {{ form_widget(form.matriculeFiscal) }}
+                        {{ form_errors(form.matriculeFiscal) }}
+                    </div>
+                </div>
+
+                <div class="auth-form-group">
+                    {{ form_label(form.adresse) }}
+                    {{ form_widget(form.adresse) }}
+                    {{ form_errors(form.adresse) }}
+                </div>
+
+                <div class="auth-form-row">
+                    <div class="auth-form-group">
+                        {{ form_label(form.evaluation) }}
+                        {{ form_widget(form.evaluation) }}
+                        {{ form_errors(form.evaluation) }}
+                    </div>
+                    <div class="auth-form-group">
+                        {{ form_label(form.statut) }}
+                        {{ form_widget(form.statut) }}
+                        {{ form_errors(form.statut) }}
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Enregistrer le fournisseur <i class="fa fa-check"></i>
+                </button>
+            {{ form_end(form) }}
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function previewLogo(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        const preview = document.getElementById('logoPreview');
+        const img = document.getElementById('logoPreviewImg');
+        reader.onload = function (e) {
+            img.src = e.target.result;
+            preview.classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+</body>
+</html>
