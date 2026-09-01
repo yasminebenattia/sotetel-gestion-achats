@@ -1,0 +1,141 @@
+/* ============================================================
+   BUDGET — Barres de progression + alertes
+   ============================================================ */
+
+.budget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
+    margin-top: 20px;
+}
+
+.budget-card {
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid var(--ve-border);
+    padding: 24px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    text-decoration: none;
+    display: block;
+}
+.budget-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 45px rgba(13,27,42,0.12);
+}
+.budget-card.depasse { border-color: rgba(220,53,69,0.3); }
+.budget-card.proche-seuil { border-color: rgba(212,160,23,0.4); }
+
+.budget-card-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ve-dark);
+    margin-bottom: 4px;
+}
+.budget-card-periode {
+    font-size: 12px;
+    color: var(--ve-text);
+    margin-bottom: 16px;
+}
+
+.budget-progress-bar {
+    height: 10px;
+    background: var(--ve-light);
+    border-radius: 50px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+.budget-progress-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--ve-gold), var(--ve-gold2));
+    transition: width 0.6s ease;
+}
+.budget-progress-fill.proche-seuil { background: linear-gradient(90deg, #e67e22, #f39c12); }
+.budget-progress-fill.depasse { background: linear-gradient(90deg, #dc3545, #c0392b); }
+
+.budget-figures {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ve-text);
+    margin-bottom: 14px;
+}
+.budget-figures strong { color: var(--ve-dark); }
+
+.budget-alert-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 50px;
+}
+.budget-alert-chip.depasse { background: rgba(220,53,69,0.1); color: #dc3545; }
+.budget-alert-chip.proche-seuil { background: rgba(212,160,23,0.15); color: #8a6d1a; }
+
+/* Fiche détail */
+.budget-detail-figures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.budget-detail-figure {
+    background: var(--ve-light);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+.budget-detail-figure span {
+    display: block;
+    font-size: 11px;
+    color: var(--ve-text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+.budget-detail-figure strong {
+    font-size: 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    color: var(--ve-dark);
+}
+.budget-detail-figure.negatif strong { color: #dc3545; }
+
+.budget-mouvement-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    background: var(--ve-light);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 20px 0;
+}
+.budget-mouvement-form .auth-form-group { margin-bottom: 0; flex: 1; min-width: 140px; }
+.budget-mouvement-form button {
+    background: var(--ve-dark);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.budget-mvt-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.budget-mvt-table th {
+    text-align: left; padding: 10px 14px; font-size: 11px; text-transform: uppercase;
+    color: var(--ve-text); border-bottom: 2px solid var(--ve-border);
+}
+.budget-mvt-table td {
+    padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--ve-border); color: var(--ve-dark);
+}
+.budget-mvt-sortie { color: #dc3545; font-weight: 700; }
+.budget-mvt-entree { color: #219150; font-weight: 700; }

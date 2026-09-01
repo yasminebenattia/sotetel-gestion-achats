@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Projets - Sotetel Tunisie</title>
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/admin-users.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+<div class="account-page">
+    <div class="account-container admin-users-container">
+        <a href="{{ path('app_home') }}" class="auth-back-home"><i class="fa fa-arrow-left"></i> Retour à l'accueil</a>
+
+        <div class="admin-users-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h1><i class="fa fa-folder-open"></i> Projets</h1>
+                <p>{{ projets|length }} projet{{ projets|length > 1 ? 's' : '' }}</p>
+            </div>
+            {% if is_granted('ROLE_SUPERIEUR') %}
+                <a href="{{ path('app_projet_new') }}" class="auth-submit" style="text-decoration:none; width:auto; padding:12px 24px;">
+                    <i class="fa fa-plus"></i> Nouveau projet
+                </a>
+            {% endif %}
+        </div>
+
+        {% for flash_success in app.flashes('success') %}
+            <div class="auth-alert"><i class="fa fa-check-circle"></i> {{ flash_success }}</div>
+        {% endfor %}
+
+        <div class="account-card admin-users-card">
+            <table class="admin-users-table">
+                <thead>
+                    <tr><th>Nom</th><th>Responsable</th><th>Statut</th><th>Créé le</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in projets %}
+                        <tr>
+                            <td><strong>{{ p.nom }}</strong></td>
+                            <td>{{ p.responsable ? p.responsable.nomComplet : '—' }}</td>
+                            <td>
+                                {% if p.statut == 'en_cours' %}
+                                    <span class="admin-role-badge" style="background:rgba(46,204,113,0.12); color:#219150;">En cours</span>
+                                {% elseif p.statut == 'termine' %}
+                                    <span class="admin-role-badge admin-role-superieur">Terminé</span>
+                                {% else %}
+                                    <span class="admin-role-badge" style="background:rgba(220,53,69,0.1); color:#dc3545;">Suspendu</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ p.dateCreation|date('d/m/Y') }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" style="text-align:center; padding:40px; color:var(--ve-text);">Aucun projet enregistré.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

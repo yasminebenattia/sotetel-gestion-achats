@@ -6,6 +6,8 @@ use App\Entity\Fournisseur;
 use App\Form\FournisseurType;
 use App\Repository\FournisseurRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,6 +26,31 @@ class FournisseurController extends AbstractController
         return $this->render('fournisseur/index.html.twig', [
             'fournisseurs' => $fournisseurRepository->findAllOrderedByName(),
         ]);
+    }
+
+    #[Route('/export/pdf', name: 'app_fournisseur_export_pdf', methods: ['GET'])]
+    public function exportPdf(FournisseurRepository $fournisseurRepository): Response
+    {
+        $html = $this->renderView('fournisseur/pdf.html.twig', [
+            'fournisseurs' => $fournisseurRepository->findAllOrderedByName(),
+            'date' => new \DateTimeImmutable(),
+        ]);
+
+        $options = new Options();
+        $options->set('isRemoteEnabled', true);
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'landscape');
+        $dompdf->render();
+
+        return new Response(
+            $dompdf->output(),
+            200,
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="fournisseurs-sotetel-' . (new \DateTimeImmutable())->format('Y-m-d') . '.pdf"',
+            ]
+        );
     }
 
     #[Route('/new', name: 'app_fournisseur_new', methods: ['GET', 'POST'])]

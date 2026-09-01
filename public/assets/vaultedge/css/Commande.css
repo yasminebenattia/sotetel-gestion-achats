@@ -1,0 +1,158 @@
+/* ============================================================
+   COMMANDES D'ACHAT — Badges de statut + timeline
+   ============================================================ */
+
+.cmd-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 50px;
+}
+.cmd-status-brouillon { background: rgba(160,174,192,0.15); color: #718096; }
+.cmd-status-soumise { background: rgba(212,160,23,0.15); color: #8a6d1a; }
+.cmd-status-validee { background: rgba(46,204,113,0.12); color: #219150; }
+.cmd-status-refusee { background: rgba(220,53,69,0.1); color: #dc3545; }
+.cmd-status-livree { background: rgba(46,116,181,0.12); color: #2e74b5; }
+
+/* Ligne d'articles */
+.cmd-lignes-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+.cmd-lignes-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ve-text);
+    border-bottom: 2px solid var(--ve-border);
+}
+.cmd-lignes-table td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--ve-border);
+    color: var(--ve-dark);
+}
+.cmd-lignes-table tfoot td {
+    font-weight: 800;
+    font-size: 15px;
+    border-top: 2px solid var(--ve-dark);
+    border-bottom: none;
+}
+.cmd-ligne-delete-btn {
+    background: rgba(220,53,69,0.08);
+    border: 1px solid rgba(220,53,69,0.2);
+    color: #dc3545;
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+.cmd-ligne-delete-btn:hover { background: #dc3545; color: #fff; }
+
+/* Ajout de ligne (formulaire inline) */
+.cmd-add-ligne-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    background: var(--ve-light);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 24px;
+}
+.cmd-add-ligne-form .auth-form-group { margin-bottom: 0; flex: 1; min-width: 180px; }
+.cmd-add-ligne-form button {
+    background: var(--ve-gold);
+    color: var(--ve-dark);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+.cmd-add-ligne-form button:hover { background: #e8b84b; }
+
+/* Boutons d'action de workflow */
+.cmd-actions-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--ve-border);
+}
+.cmd-btn-valider {
+    background: #219150; color: #fff; border: none;
+    padding: 12px 24px; border-radius: 10px; font-weight: 700; font-size: 14px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.3s ease;
+}
+.cmd-btn-valider:hover { background: #1a7a42; transform: translateY(-2px); }
+.cmd-btn-refuser {
+    background: #fff; color: #dc3545; border: 2px solid #dc3545;
+    padding: 10px 24px; border-radius: 10px; font-weight: 700; font-size: 14px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.3s ease;
+}
+.cmd-btn-refuser:hover { background: #dc3545; color: #fff; }
+.cmd-btn-livrer {
+    background: #2e74b5; color: #fff; border: none;
+    padding: 12px 24px; border-radius: 10px; font-weight: 700; font-size: 14px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.3s ease;
+}
+.cmd-btn-livrer:hover { background: #245d92; transform: translateY(-2px); }
+
+/* Timeline historique */
+.cmd-timeline {
+    position: relative;
+    padding-left: 28px;
+}
+.cmd-timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 6px; bottom: 6px;
+    width: 2px;
+    background: var(--ve-border);
+}
+.cmd-timeline-item {
+    position: relative;
+    padding-bottom: 20px;
+}
+.cmd-timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -28px; top: 4px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--ve-gold);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--ve-gold);
+}
+.cmd-timeline-item strong { display: block; font-size: 14px; color: var(--ve-dark); }
+.cmd-timeline-item span { font-size: 12px; color: var(--ve-text); }
+.cmd-timeline-item p { font-size: 13px; color: var(--ve-text); margin: 4px 0 0; font-style: italic; }
+
+/* Modal de refus */
+.cmd-modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(13,27,42,0.6); backdrop-filter: blur(4px);
+    z-index: 999; align-items: center; justify-content: center;
+}
+.cmd-modal-overlay.open { display: flex; }
+.cmd-modal {
+    background: #fff; border-radius: 16px; padding: 32px;
+    max-width: 420px; width: 90%; box-shadow: 0 30px 70px rgba(0,0,0,0.3);
+}
+.cmd-modal h3 { font-size: 18px; font-weight: 900; color: #dc3545; margin-bottom: 16px; }
+.cmd-modal-actions { display: flex; gap: 12px; margin-top: 18px; }
+.cmd-modal-actions button { flex: 1; }

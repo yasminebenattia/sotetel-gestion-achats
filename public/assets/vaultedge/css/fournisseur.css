@@ -267,3 +267,83 @@
     .fourn-slide-text h3 { font-size: 18px; }
     .fourn-carousel { height: 320px; }
 }
+
+/* ============================================================
+   BARRE D'OUTILS — Recherche / Tri / Export PDF
+   (partagée entre Fournisseurs et Articles)
+   ============================================================ */
+.list-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 20px 0 24px;
+}
+.list-search-wrap {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.list-search-wrap i {
+    position: absolute;
+    left: 16px;
+    color: #a0aec0;
+    font-size: 14px;
+}
+.list-search-wrap input {
+    width: 100%;
+    border: 2px solid var(--ve-border);
+    border-radius: 10px;
+    padding: 11px 16px 11px 42px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ve-dark);
+    background: #fff;
+    outline: none;
+    transition: all 0.3s ease;
+}
+.list-search-wrap input:focus {
+    border-color: var(--ve-gold);
+    box-shadow: 0 0 0 4px rgba(212,160,23,0.1);
+}
+.list-sort-select {
+    border: 2px solid var(--ve-border);
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ve-dark);
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.3s ease;
+}
+.list-sort-select:focus {
+    border-color: var(--ve-gold);
+}
+.list-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #dc3545;
+    color: #fff;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+.list-pdf-btn:hover {
+    background: #c0392b;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(220,53,69,0.3);
+}
+
+@media (max-width: 700px) {
+    .list-toolbar { flex-direction: column; align-items: stretch; }
+}

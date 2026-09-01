@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Nouvel article - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="account-page">
+    <div class="account-container">
+
+        <a href="{{ path('app_article_index') }}" class="auth-back-home">
+            <i class="fa fa-arrow-left"></i> Retour à la liste
+        </a>
+
+        <div class="account-card">
+            <h2 class="account-card-title"><i class="fa fa-plus"></i> Nouvel article</h2>
+
+            {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+                <div class="auth-photo-upload">
+                    <div class="auth-photo-preview" id="photoPreview">
+                        <i class="fa fa-microchip"></i>
+                        <img id="photoPreviewImg" src="" alt="Aperçu photo">
+                    </div>
+                    <div>
+                        <label class="auth-photo-btn" for="{{ ('article_photoFile')|e('html_attr') }}">
+                            <i class="fa fa-camera"></i> Choisir une photo
+                        </label>
+                        {{ form_widget(form.photoFile, {'attr': {'class': 'auth-file-input', 'onchange': 'previewArticlePhoto(event)'}}) }}
+                        <span class="auth-photo-hint">JPG, PNG ou WEBP, 2 Mo max (facultatif)</span>
+                    </div>
+                </div>
+                {{ form_errors(form.photoFile) }}
+
+                <div class="auth-form-row">
+                    <div class="auth-form-group">
+                        {{ form_label(form.reference) }}
+                        {{ form_widget(form.reference) }}
+                        {{ form_errors(form.reference) }}
+                    </div>
+                    <div class="auth-form-group">
+                        {{ form_label(form.categorie) }}
+                        {{ form_widget(form.categorie) }}
+                        {{ form_errors(form.categorie) }}
+                    </div>
+                </div>
+
+                <div class="auth-form-group">
+                    {{ form_label(form.designation) }}
+                    {{ form_widget(form.designation) }}
+                    {{ form_errors(form.designation) }}
+                </div>
+
+                <div class="auth-form-group">
+                    {{ form_label(form.fournisseur) }}
+                    {{ form_widget(form.fournisseur) }}
+                    {{ form_errors(form.fournisseur) }}
+                </div>
+
+                <div class="auth-form-row">
+                    <div class="auth-form-group">
+                        {{ form_label(form.prixAchat) }}
+                        {{ form_widget(form.prixAchat) }}
+                        {{ form_errors(form.prixAchat) }}
+                    </div>
+                    <div class="auth-form-group">
+                        {{ form_label(form.prixVente) }}
+                        {{ form_widget(form.prixVente) }}
+                        {{ form_errors(form.prixVente) }}
+                    </div>
+                </div>
+
+                <div class="auth-form-row">
+                    <div class="auth-form-group">
+                        {{ form_label(form.quantiteStock) }}
+                        {{ form_widget(form.quantiteStock) }}
+                        {{ form_errors(form.quantiteStock) }}
+                    </div>
+                    <div class="auth-form-group">
+                        {{ form_label(form.seuilAlerte) }}
+                        {{ form_widget(form.seuilAlerte) }}
+                        {{ form_errors(form.seuilAlerte) }}
+                        <span class="auth-photo-hint">{{ form.seuilAlerte.vars.help }}</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Enregistrer l'article <i class="fa fa-check"></i>
+                </button>
+            {{ form_end(form) }}
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function previewArticlePhoto(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        const preview = document.getElementById('photoPreview');
+        const img = document.getElementById('photoPreviewImg');
+        reader.onload = function (e) {
+            img.src = e.target.result;
+            preview.classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+</body>
+</html>

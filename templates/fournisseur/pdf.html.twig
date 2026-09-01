@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 11px; color: #333; }
+        .header { background-color: #0d1b2a; color: #ffffff; padding: 16px 20px; margin-bottom: 20px; }
+        .header h1 { margin: 0; font-size: 18px; }
+        .header p { margin: 4px 0 0; font-size: 11px; color: #d4a017; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background-color: #0d1b2a; color: #ffffff; padding: 8px; text-align: left; font-size: 10px; text-transform: uppercase; }
+        td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
+        tr:nth-child(even) td { background-color: #f4f7fb; }
+        .badge-actif { color: #219150; font-weight: bold; }
+        .badge-inactif { color: #dc3545; font-weight: bold; }
+        .footer { margin-top: 20px; font-size: 9px; color: #a0aec0; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Sotetel Tunisie — Liste Fournisseurs</h1>
+        <p>Généré le {{ date|date('d/m/Y à H:i') }} — {{ fournisseurs|length }} fournisseur{{ fournisseurs|length > 1 ? 's' : '' }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Matricule fiscal</th>
+                <th>Évaluation</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in fournisseurs %}
+                <tr>
+                    <td>{{ f.nom }}</td>
+                    <td>{{ f.email|default('—') }}</td>
+                    <td>{{ f.telephone|default('—') }}</td>
+                    <td>{{ f.matriculeFiscal|default('—') }}</td>
+                    <td>{{ f.evaluation is not null ? f.evaluation ~ '/10' : '—' }}</td>
+                    <td class="{{ f.isActif ? 'badge-actif' : 'badge-inactif' }}">{{ f.isActif ? 'Actif' : 'Inactif' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Document généré automatiquement par la plateforme de gestion Sotetel Tunisie
+    </div>
+</body>
+</html>

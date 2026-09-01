@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Nouveau projet - Sotetel Tunisie</title>
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+<div class="account-page">
+    <div class="account-container">
+        <a href="{{ path('app_projet_index') }}" class="auth-back-home"><i class="fa fa-arrow-left"></i> Retour à la liste</a>
+
+        <div class="account-card">
+            <h2 class="account-card-title"><i class="fa fa-plus"></i> Nouveau projet</h2>
+
+            {{ form_start(form) }}
+                <div class="auth-form-group">
+                    {{ form_label(form.nom) }}
+                    {{ form_widget(form.nom) }}
+                    {{ form_errors(form.nom) }}
+                </div>
+                <div class="auth-form-group">
+                    {{ form_label(form.description) }}
+                    {{ form_widget(form.description) }}
+                    {{ form_errors(form.description) }}
+                </div>
+                <div class="auth-form-row">
+                    <div class="auth-form-group">
+                        {{ form_label(form.statut) }}
+                        {{ form_widget(form.statut) }}
+                        {{ form_errors(form.statut) }}
+                    </div>
+                    <div class="auth-form-group">
+                        {{ form_label(form.responsable) }}
+                        {{ form_widget(form.responsable) }}
+                        {{ form_errors(form.responsable) }}
+                    </div>
+                </div>
+                <button type="submit" class="auth-submit">Enregistrer le projet <i class="fa fa-check"></i></button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+</body>
+</html>

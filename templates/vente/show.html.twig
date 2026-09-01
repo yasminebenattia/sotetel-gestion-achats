@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{{ vente.reference }} - Sotetel Tunisie</title>
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/commande.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+<div class="account-page">
+    <div class="account-container" style="max-width: 900px;">
+        <a href="{{ path('app_vente_index') }}" class="auth-back-home"><i class="fa fa-arrow-left"></i> Retour à la liste</a>
+
+        {% for flash_success in app.flashes('success') %}
+            <div class="auth-alert"><i class="fa fa-check-circle"></i> {{ flash_success }}</div>
+        {% endfor %}
+        {% for flash_error in app.flashes('error') %}
+            <div class="auth-alert auth-alert-error"><i class="fa fa-exclamation-circle"></i> {{ flash_error }}</div>
+        {% endfor %}
+
+        <div class="account-header-card">
+            <div class="account-photo-wrap"><i class="fa fa-receipt"></i></div>
+            <div class="account-header-info">
+                <h1>{{ vente.reference }}</h1>
+                {% if vente.statut == 'brouillon' %}
+                    <span class="cmd-status-badge cmd-status-brouillon">Brouillon</span>
+                {% else %}
+                    <span class="cmd-status-badge cmd-status-validee">Finalisée</span>
+                {% endif %}
+                <p><i class="fa fa-user"></i> Client : {{ vente.client }}</p>
+                <p><i class="fa fa-user-circle"></i> Vendeur : {{ vente.vendeur.nomComplet }}</p>
+                <p><i class="fa fa-calendar"></i> {{ vente.dateVente|date('d/m/Y') }}</p>
+            </div>
+        </div>
+
+        <div class="account-card">
+            <h2 class="account-card-title"><i class="fa fa-list"></i> Articles vendus</h2>
+
+            {% if vente.isModifiable and (vente.vendeur == app.user or is_granted('ROLE_ADMIN')) %}
+                <form method="post" action="{{ path('app_vente_ligne_add', {id: vente.id}) }}" class="cmd-add-ligne-form">
+                    <div class="auth-form-group">
+                        <label for="article">Article</label>
+                        <select id="article" name="article" required>
+                            <option value="" disabled selected>Choisir un article...</option>
+                            {% for a in articles %}
+                                <option value="{{ a.id }}">{{ a.designation }} — {{ a.prixVente|number_format(3) }} DT ({{ a.quantiteStock }} en stock)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="auth-form-group" style="flex:0 0 100px;">
+                        <label for="quantite">Quantité</label>
+                        <input type="number" id="quantite" name="quantite" value="1" min="1" required>
+                    </div>
+                    <button type="submit"><i class="fa fa-plus"></i> Ajouter</button>
+                </form>
+            {% endif %}
+
+            {% if vente.lignes is empty %}
+                <p style="text-align:center; padding:30px; color:var(--ve-text);">Aucun article ajouté pour le moment.</p>
+            {% else %}
+                <table class="cmd-lignes-table">
+                    <thead>
+                        <tr>
+                            <th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th>
+                            {% if is_granted('ROLE_SUPERIEUR') %}<th>Marge</th>{% endif %}
+                            {% if vente.isModifiable and (vente.vendeur == app.user or is_granted('ROLE_ADMIN')) %}<th></th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ligne in vente.lignes %}
+                            <tr>
+                                <td>{{ ligne.article.designation }}</td>
+                                <td>{{ ligne.quantite }}</td>
+                                <td>{{ ligne.prixUnitaire|number_format(3) }} DT</td>
+                                <td>{{ ligne.sousTotal|number_format(3) }} DT</td>
+                                {% if is_granted('ROLE_SUPERIEUR') %}
+                                    <td style="color:#219150;">{{ ligne.marge|number_format(3) }} DT</td>
+                                {% endif %}
+                                {% if vente.isModifiable and (vente.vendeur == app.user or is_granted('ROLE_ADMIN')) %}
+                                    <td>
+                                        <form method="post" action="{{ path('app_vente_ligne_delete', {id: vente.id, ligneId: ligne.id}) }}" onsubmit="return confirm('Retirer cet article ?');">
+                                            <button type="submit" class="cmd-ligne-delete-btn"><i class="fa fa-trash"></i></button>
+                                        </form>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3">Total vente</td>
+                            <td>{{ vente.montantTotal|number_format(3) }} DT</td>
+                            {% if is_granted('ROLE_SUPERIEUR') %}
+                                <td style="color:#219150;">{{ vente.margeTotal|number_format(3) }} DT</td>
+                            {% endif %}
+                            {% if vente.isModifiable and (vente.vendeur == app.user or is_granted('ROLE_ADMIN')) %}<td></td>{% endif %}
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+
+            {% if vente.statut == 'brouillon' and (vente.vendeur == app.user or is_granted('ROLE_ADMIN')) %}
+                <div class="cmd-actions-bar">
+                    <form method="post" action="{{ path('app_vente_finaliser', {id: vente.id}) }}" onsubmit="return confirm('Finaliser cette vente ? Le stock sera décrémenté et cette action est irréversible.');">
+                        <button type="submit" class="cmd-btn-livrer"><i class="fa fa-check-circle"></i> Finaliser la vente</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

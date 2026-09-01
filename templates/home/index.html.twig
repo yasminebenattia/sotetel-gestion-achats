@@ -37,8 +37,10 @@
                         <a href="#">Modules <i class="fa fa-angle-down"></i></a>
                         <ul class="ve-dropdown">
                             <li><a href="{{ path('app_fournisseur_index') }}">Fournisseurs</a></li>
-                            <li><a href="#">Commandes d'achat</a></li>
-                            <li><a href="#">Budget par projet</a></li>
+                            <li><a href="{{ path('app_article_index') }}">Articles / Équipements</a></li>
+                            <li><a href="{{ path('app_commande_index') }}">Commandes d'achat</a></li>
+                            <li><a href="{{ path('app_projet_index') }}">Projets</a></li>
+                            <li><a href="{{ path('app_budget_index') }}">Budget par projet</a></li>
                         </ul>
                     </li>
                     <li><a href="#">Services</a></li>
@@ -48,7 +50,7 @@
                             <li><a href="#">Analyse financière</a></li>
                             <li><a href="#">Prévisions</a></li>
                             <li><a href="#">Tableau de bord</a></li>
-                            <li><a href="#">Ventes</a></li>
+                            <li><a href="{{ path('app_vente_index') }}">Ventes</a></li>
                         </ul>
                     </li>
                     <li><a href="#">Insights</a></li>
@@ -85,7 +87,12 @@
         <div class="ve-mobile-menu" id="ve-mobile-menu">
             <ul>
                 <li><a href="{{ path('app_home') }}">Accueil</a></li>
-                <li><a href="#">Modules</a></li>
+                <li><a href="{{ path('app_fournisseur_index') }}">Fournisseurs</a></li>
+                <li><a href="{{ path('app_article_index') }}">Articles / Équipements</a></li>
+                <li><a href="{{ path('app_commande_index') }}">Commandes d'achat</a></li>
+                <li><a href="{{ path('app_projet_index') }}">Projets</a></li>
+                <li><a href="{{ path('app_budget_index') }}">Budget par projet</a></li>
+                <li><a href="{{ path('app_vente_index') }}">Ventes</a></li>
                 <li><a href="#">Services</a></li>
                 <li><a href="#">Analyses</a></li>
                 <li><a href="#">Insights</a></li>
@@ -439,11 +446,12 @@
                 <div class="col-12 col-sm-6 col-lg-3 mb-50">
                     <h5 class="ve-footer-title">Nos Modules</h5>
                     <ul class="ve-footer-links">
-                        <li><a href="#">Gestion des fournisseurs</a></li>
-                        <li><a href="#">Commandes d'achat</a></li>
-                        <li><a href="#">Budget par projet</a></li>
-                        <li><a href="#">Analyse financière</a></li>
-                        <li><a href="#">Gestion des ventes</a></li>
+                        <li><a href="{{ path('app_fournisseur_index') }}">Gestion des fournisseurs</a></li>
+                        <li><a href="{{ path('app_article_index') }}">Articles / Équipements</a></li>
+                        <li><a href="{{ path('app_commande_index') }}">Commandes d'achat</a></li>
+                        <li><a href="{{ path('app_projet_index') }}">Projets</a></li>
+                        <li><a href="{{ path('app_budget_index') }}">Budget par projet</a></li>
+                        <li><a href="{{ path('app_vente_index') }}">Ventes</a></li>
                     </ul>
                 </div>
                 <!-- Col 4: Contact -->

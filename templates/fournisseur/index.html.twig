@@ -38,6 +38,27 @@
             <div class="auth-alert"><i class="fa fa-check-circle"></i> {{ flash_success }}</div>
         {% endfor %}
 
+        <!-- ===== BARRE RECHERCHE / TRI / EXPORT ===== -->
+        <div class="list-toolbar">
+            <div class="list-search-wrap">
+                <i class="fa fa-search"></i>
+                <input type="text" id="fournSearch" placeholder="Rechercher par nom, email, matricule..." oninput="searchFournisseurs()">
+            </div>
+            <select id="fournSort" class="list-sort-select" onchange="sortFournisseurs()">
+                <option value="nom_asc">Nom (A → Z)</option>
+                <option value="nom_desc">Nom (Z → A)</option>
+                <option value="eval_asc">Évaluation (croissante)</option>
+                <option value="eval_desc">Évaluation (décroissante)</option>
+            </select>
+            <a href="{{ path('app_fournisseur_export_pdf') }}" class="list-pdf-btn" target="_blank">
+                <i class="fa fa-file-pdf-o"></i> Export PDF
+            </a>
+        </div>
+
+        <p id="fournNoResults" style="display:none; text-align:center; padding:40px; color:var(--ve-text);">
+            Aucun fournisseur ne correspond à votre recherche.
+        </p>
+
         <!-- ===== DIAPORAMA — Fournisseurs les mieux notés ===== -->
         {% set topFournisseurs = fournisseurs|filter(f => f.evaluation is not null)|sort((a, b) => b.evaluation <=> a.evaluation)|slice(0, 5) %}
         <div class="fourn-carousel" id="fournCarousel">
@@ -88,9 +109,12 @@
                 <p>Aucun fournisseur enregistré pour le moment.</p>
             </div>
         {% else %}
-            <div class="fourn-grid">
+            <div class="fourn-grid" id="fournGrid">
                 {% for f in fournisseurs %}
-                    <div class="fourn-card">
+                    <div class="fourn-card"
+                         data-search="{{ (f.nom ~ ' ' ~ (f.email ?? '') ~ ' ' ~ (f.matriculeFiscal ?? ''))|lower }}"
+                         data-nom="{{ f.nom|lower }}"
+                         data-evaluation="{{ f.evaluation ?? -1 }}">
                         <div class="fourn-card-top">
                             <div class="fourn-card-logo">
                                 {% if f.logo %}
@@ -146,6 +170,38 @@
 </div>
 
 <script>
+    function searchFournisseurs() {
+        const query = document.getElementById('fournSearch').value.trim().toLowerCase();
+        const cards = document.querySelectorAll('.fourn-card');
+        let visibleCount = 0;
+
+        cards.forEach(function (card) {
+            const matches = card.dataset.search.includes(query);
+            card.style.display = matches ? '' : 'none';
+            if (matches) visibleCount++;
+        });
+
+        document.getElementById('fournNoResults').style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function sortFournisseurs() {
+        const sortValue = document.getElementById('fournSort').value;
+        const grid = document.getElementById('fournGrid');
+        const cards = Array.from(grid.querySelectorAll('.fourn-card'));
+
+        cards.sort(function (a, b) {
+            switch (sortValue) {
+                case 'nom_asc': return a.dataset.nom.localeCompare(b.dataset.nom);
+                case 'nom_desc': return b.dataset.nom.localeCompare(a.dataset.nom);
+                case 'eval_asc': return parseFloat(a.dataset.evaluation) - parseFloat(b.dataset.evaluation);
+                case 'eval_desc': return parseFloat(b.dataset.evaluation) - parseFloat(a.dataset.evaluation);
+                default: return 0;
+            }
+        });
+
+        cards.forEach(function (card) { grid.appendChild(card); });
+    }
+
     let fournCurrentSlide = 0;
     let fournSlideCount = document.querySelectorAll('.fourn-slide').length;
 

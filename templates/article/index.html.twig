@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Articles - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/admin-users.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/articles.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="account-page">
+    <div class="account-container article-page-container">
+
+        <a href="{{ path('app_home') }}" class="auth-back-home">
+            <i class="fa fa-arrow-left"></i> Retour à l'accueil
+        </a>
+
+        <div class="admin-users-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h1><i class="fa fa-microchip"></i> Articles & Équipements</h1>
+                <p>{{ articles|length }} article{{ articles|length > 1 ? 's' : '' }} en catalogue</p>
+            </div>
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_article_new') }}" class="auth-submit" style="text-decoration:none; width:auto; padding:12px 24px;">
+                    <i class="fa fa-plus"></i> Nouvel article
+                </a>
+            {% endif %}
+        </div>
+
+        {% for flash_success in app.flashes('success') %}
+            <div class="auth-alert"><i class="fa fa-check-circle"></i> {{ flash_success }}</div>
+        {% endfor %}
+
+        <!-- ===== BANDEAU ALERTE STOCK ===== -->
+        {% if articlesStockBas|length > 0 %}
+            <div class="stock-alert-banner">
+                <i class="fa fa-exclamation-triangle stock-alert-icon"></i>
+                <div>
+                    <strong>{{ articlesStockBas|length }} article{{ articlesStockBas|length > 1 ? 's' : '' }} en stock bas</strong>
+                    <span>Ces articles ont atteint ou dépassé leur seuil d'alerte — pensez à réapprovisionner.</span>
+                    <div class="stock-alert-list">
+                        {% for a in articlesStockBas|slice(0, 8) %}
+                            <span class="stock-alert-chip">{{ a.designation }} ({{ a.quantiteStock }})</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- ===== FILTRES PAR CATÉGORIE ===== -->
+        <div class="article-filters">
+            <button type="button" class="article-filter-btn active" data-filter="all" onclick="filterArticles('all', this)">Tous</button>
+            {% for key, label in constant('App\\Entity\\Article::CATEGORIES') %}
+                <button type="button" class="article-filter-btn" data-filter="{{ key }}" onclick="filterArticles('{{ key }}', this)">{{ label }}</button>
+            {% endfor %}
+        </div>
+
+        <!-- ===== BARRE RECHERCHE / TRI / EXPORT ===== -->
+        <div class="list-toolbar">
+            <div class="list-search-wrap">
+                <i class="fa fa-search"></i>
+                <input type="text" id="articleSearch" placeholder="Rechercher par référence, désignation, fournisseur..." oninput="searchArticles()">
+            </div>
+            <select id="articleSort" class="list-sort-select" onchange="sortArticles()">
+                <option value="nom_asc">Nom (A → Z)</option>
+                <option value="nom_desc">Nom (Z → A)</option>
+                <option value="prix_asc">Prix vente (croissant)</option>
+                <option value="prix_desc">Prix vente (décroissant)</option>
+                <option value="stock_asc">Stock (croissant)</option>
+                <option value="stock_desc">Stock (décroissant)</option>
+            </select>
+            <a href="{{ path('app_article_export_pdf') }}" class="list-pdf-btn" target="_blank">
+                <i class="fa fa-file-pdf-o"></i> Export PDF
+            </a>
+        </div>
+
+        <p id="articleNoResults" style="display:none; text-align:center; padding:40px; color:var(--ve-text);">
+            Aucun article ne correspond à votre recherche.
+        </p>
+
+        <!-- ===== GRILLE D'ARTICLES ===== -->
+        {% if articles is empty %}
+            <div class="article-empty-state">
+                <i class="fa fa-microchip"></i>
+                <p>Aucun article enregistré pour le moment.</p>
+            </div>
+        {% else %}
+            <div class="article-grid" id="articleGrid">
+                {% for a in articles %}
+                    <div class="article-card" data-categorie="{{ a.categorie }}"
+                         data-search="{{ (a.reference ~ ' ' ~ a.designation ~ ' ' ~ (a.fournisseur ? a.fournisseur.nom : ''))|lower }}"
+                         data-nom="{{ a.designation|lower }}"
+                         data-prix="{{ a.prixVente }}"
+                         data-stock="{{ a.quantiteStock }}">
+                        <div class="article-card-img">
+                            {% if a.photo %}
+                                <img src="{{ asset('uploads/articles/' ~ a.photo) }}" alt="{{ a.designation }}">
+                            {% else %}
+                                <i class="fa fa-microchip"></i>
+                            {% endif %}
+                            <span class="article-card-cat">{{ a.categorieLabel }}</span>
+                            <span class="article-card-stock-badge {{ a.isStockBas ? 'bas' : 'ok' }}">
+                                {{ a.isStockBas ? 'Stock bas' : 'En stock' }}
+                            </span>
+                        </div>
+                        <div class="article-card-body">
+                            <div class="article-card-ref">{{ a.reference }}</div>
+                            <div class="article-card-title">{{ a.designation }}</div>
+
+                            <div class="article-card-prices">
+                                <div class="article-card-price-buy">
+                                    <span>Achat</span>
+                                    <strong>{{ a.prixAchat|number_format(3) }} DT</strong>
+                                </div>
+                                <div class="article-card-price-sell">
+                                    <span>Vente</span>
+                                    <strong>{{ a.prixVente|number_format(3) }} DT</strong>
+                                </div>
+                            </div>
+
+                            <div class="article-card-stock-info">
+                                <span><i class="fa fa-cubes"></i> {{ a.quantiteStock }} en stock</span>
+                                <span style="color:#a0aec0; font-size:12px;">seuil: {{ a.seuilAlerte }}</span>
+                            </div>
+
+                            <div class="article-card-actions">
+                                <a href="{{ path('app_article_show', {id: a.id}) }}" class="ve-btn-ghost">
+                                    <i class="fa fa-eye"></i> Voir
+                                </a>
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    <a href="{{ path('app_article_edit', {id: a.id}) }}" class="ve-btn-ghost">
+                                        <i class="fa fa-pencil"></i>
+                                    </a>
+                                    <form method="post" action="{{ path('app_article_delete', {id: a.id}) }}" onsubmit="return confirm('Supprimer cet article ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ a.id) }}">
+                                        <button type="submit" class="article-card-delete-btn" title="Supprimer">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+    function filterArticles(categorie, btn) {
+        document.querySelectorAll('.article-filter-btn').forEach(function (el) {
+            el.classList.remove('active');
+        });
+        btn.classList.add('active');
+
+        document.querySelectorAll('.article-card').forEach(function (card) {
+            if (categorie === 'all' || card.dataset.categorie === categorie) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    function searchArticles() {
+        const query = document.getElementById('articleSearch').value.trim().toLowerCase();
+        const cards = document.querySelectorAll('.article-card');
+        let visibleCount = 0;
+
+        cards.forEach(function (card) {
+            const matches = card.dataset.search.includes(query);
+            card.style.display = matches ? '' : 'none';
+            if (matches) visibleCount++;
+        });
+
+        document.getElementById('articleNoResults').style.display = visibleCount === 0 ? 'block' : 'none';
+
+        // Réinitialise le filtre catégorie visuellement pendant une recherche
+        document.querySelectorAll('.article-filter-btn').forEach(function (el) {
+            el.classList.remove('active');
+        });
+        document.querySelector('.article-filter-btn[data-filter="all"]').classList.add('active');
+    }
+
+    function sortArticles() {
+        const sortValue = document.getElementById('articleSort').value;
+        const grid = document.getElementById('articleGrid');
+        const cards = Array.from(grid.querySelectorAll('.article-card'));
+
+        cards.sort(function (a, b) {
+            switch (sortValue) {
+                case 'nom_asc': return a.dataset.nom.localeCompare(b.dataset.nom);
+                case 'nom_desc': return b.dataset.nom.localeCompare(a.dataset.nom);
+                case 'prix_asc': return parseFloat(a.dataset.prix) - parseFloat(b.dataset.prix);
+                case 'prix_desc': return parseFloat(b.dataset.prix) - parseFloat(a.dataset.prix);
+                case 'stock_asc': return parseInt(a.dataset.stock) - parseInt(b.dataset.stock);
+                case 'stock_desc': return parseInt(b.dataset.stock) - parseInt(a.dataset.stock);
+                default: return 0;
+            }
+        });
+
+        cards.forEach(function (card) { grid.appendChild(card); });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Budgets - Sotetel Tunisie</title>
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/admin-users.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/budget.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+<div class="account-page">
+    <div class="account-container admin-users-container">
+        <a href="{{ path('app_home') }}" class="auth-back-home"><i class="fa fa-arrow-left"></i> Retour à l'accueil</a>
+
+        <div class="admin-users-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h1><i class="fa fa-wallet"></i> Budgets par projet</h1>
+                <p>{{ budgets|length }} budget{{ budgets|length > 1 ? 's' : '' }} actif{{ budgets|length > 1 ? 's' : '' }}</p>
+            </div>
+            {% if is_granted('ROLE_SUPERIEUR') %}
+                <a href="{{ path('app_budget_new') }}" class="auth-submit" style="text-decoration:none; width:auto; padding:12px 24px;">
+                    <i class="fa fa-plus"></i> Nouveau budget
+                </a>
+            {% endif %}
+        </div>
+
+        {% for flash_success in app.flashes('success') %}
+            <div class="auth-alert"><i class="fa fa-check-circle"></i> {{ flash_success }}</div>
+        {% endfor %}
+        {% for flash_error in app.flashes('error') %}
+            <div class="auth-alert auth-alert-error"><i class="fa fa-exclamation-circle"></i> {{ flash_error }}</div>
+        {% endfor %}
+
+        {% if budgets is empty %}
+            <p style="text-align:center; padding:60px; color:var(--ve-text);">Aucun budget créé pour le moment.</p>
+        {% else %}
+            <div class="budget-grid">
+                {% for b in budgets %}
+                    <a href="{{ path('app_budget_show', {id: b.id}) }}" class="budget-card {{ b.isDepasse ? 'depasse' : (b.isProcheDuSeuil ? 'proche-seuil' : '') }}">
+                        <div class="budget-card-title">{{ b.projet.nom }}</div>
+                        <div class="budget-card-periode">{{ b.periode ?: 'Aucune période définie' }}</div>
+
+                        <div class="budget-progress-bar">
+                            <div class="budget-progress-fill {{ b.isDepasse ? 'depasse' : (b.isProcheDuSeuil ? 'proche-seuil' : '') }}" style="width: {{ b.pourcentageConsomme }}%;"></div>
+                        </div>
+
+                        <div class="budget-figures">
+                            <span>Consommé : <strong>{{ b.montantConsomme|number_format(0) }} DT</strong></span>
+                            <span>Alloué : <strong>{{ b.montantAlloue|number_format(0) }} DT</strong></span>
+                        </div>
+
+                        {% if b.isDepasse %}
+                            <span class="budget-alert-chip depasse"><i class="fa fa-exclamation-triangle"></i> Budget dépassé</span>
+                        {% elseif b.isProcheDuSeuil %}
+                            <span class="budget-alert-chip proche-seuil"><i class="fa fa-exclamation-circle"></i> Proche du seuil</span>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

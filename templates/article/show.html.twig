@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{{ article.designation }} - Sotetel Tunisie</title>
+
+    <link rel="icon" href="{{ asset('assets/vaultedge/img/core-img/favicon.ico') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/custom-override.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/account.css') }}?v={{ 'now'|date('YmdHis') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vaultedge/css/login.css') }}?v={{ 'now'|date('YmdHis') }}">
+</head>
+<body>
+
+<div class="account-page">
+    <div class="account-container">
+
+        <a href="{{ path('app_article_index') }}" class="auth-back-home">
+            <i class="fa fa-arrow-left"></i> Retour à la liste
+        </a>
+
+        <div class="account-header-card">
+            <div class="account-photo-wrap">
+                {% if article.photo %}
+                    <img src="{{ asset('uploads/articles/' ~ article.photo) }}" alt="{{ article.designation }}">
+                {% else %}
+                    <i class="fa fa-microchip"></i>
+                {% endif %}
+            </div>
+            <div class="account-header-info">
+                <h1>{{ article.designation }}</h1>
+                <span class="account-role-badge"><i class="fa fa-tag"></i> {{ article.categorieLabel }}</span>
+                <p><i class="fa fa-hashtag"></i> Référence : {{ article.reference }}</p>
+                {% if article.fournisseur %}
+                    <p><i class="fa fa-truck"></i> Fournisseur : <a href="{{ path('app_fournisseur_show', {id: article.fournisseur.id}) }}" style="color:var(--ve-gold);">{{ article.fournisseur.nom }}</a></p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="account-card">
+            <h2 class="account-card-title"><i class="fa fa-info-circle"></i> Détails</h2>
+
+            <div class="auth-form-row">
+                <div>
+                    <span class="auth-photo-hint">Prix d'achat</span>
+                    <p style="margin-top:4px; font-weight:600; color:var(--ve-dark);">{{ article.prixAchat|number_format(3) }} DT</p>
+                </div>
+                <div>
+                    <span class="auth-photo-hint">Prix de vente</span>
+                    <p style="margin-top:4px; font-weight:600; color:var(--ve-gold);">{{ article.prixVente|number_format(3) }} DT</p>
+                </div>
+            </div>
+
+            <div class="auth-form-row" style="margin-top:16px;">
+                <div>
+                    <span class="auth-photo-hint">Marge unitaire</span>
+                    <p style="margin-top:4px; font-weight:600; color:var(--ve-dark);">{{ article.marge|number_format(3) }} DT</p>
+                </div>
+                <div>
+                    <span class="auth-photo-hint">Stock actuel</span>
+                    <p style="margin-top:4px; font-weight:600; color:{{ article.isStockBas ? '#dc3545' : 'var(--ve-dark)' }};">
+                        {{ article.quantiteStock }} unité{{ article.quantiteStock > 1 ? 's' : '' }}
+                        {% if article.isStockBas %}<i class="fa fa-exclamation-triangle" style="margin-left:6px;"></i> Stock bas{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div style="margin-top:16px;">
+                <span class="auth-photo-hint">Ajouté le</span>
+                <p style="margin-top:4px; color:var(--ve-dark);">{{ article.dateAjout|date('d/m/Y') }}</p>
+            </div>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_article_edit', {id: article.id}) }}" class="auth-submit" style="text-decoration:none; display:flex; margin-top:28px;">
+                    <i class="fa fa-pencil"></i> Modifier cet article
+                </a>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 11px; color: #333; }
+        .header { background-color: #0d1b2a; color: #ffffff; padding: 16px 20px; margin-bottom: 20px; }
+        .header h1 { margin: 0; font-size: 18px; }
+        .header p { margin: 4px 0 0; font-size: 11px; color: #d4a017; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background-color: #0d1b2a; color: #ffffff; padding: 8px; text-align: left; font-size: 10px; text-transform: uppercase; }
+        td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
+        tr:nth-child(even) td { background-color: #f4f7fb; }
+        .badge-ok { color: #219150; font-weight: bold; }
+        .badge-bas { color: #dc3545; font-weight: bold; }
+        .footer { margin-top: 20px; font-size: 9px; color: #a0aec0; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Sotetel Tunisie — Catalogue Articles</h1>
+        <p>Généré le {{ date|date('d/m/Y à H:i') }} — {{ articles|length }} article{{ articles|length > 1 ? 's' : '' }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Désignation</th>
+                <th>Catégorie</th>
+                <th>Fournisseur</th>
+                <th>Prix achat</th>
+                <th>Prix vente</th>
+                <th>Stock</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in articles %}
+                <tr>
+                    <td>{{ a.reference }}</td>
+                    <td>{{ a.designation }}</td>
+                    <td>{{ a.categorieLabel }}</td>
+                    <td>{{ a.fournisseur ? a.fournisseur.nom : '—' }}</td>
+                    <td>{{ a.prixAchat|number_format(3) }} DT</td>
+                    <td>{{ a.prixVente|number_format(3) }} DT</td>
+                    <td>{{ a.quantiteStock }}</td>
+                    <td class="{{ a.isStockBas ? 'badge-bas' : 'badge-ok' }}">{{ a.isStockBas ? 'Stock bas' : 'OK' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Document généré automatiquement par la plateforme de gestion Sotetel Tunisie
+    </div>
+</body>
+</html>
